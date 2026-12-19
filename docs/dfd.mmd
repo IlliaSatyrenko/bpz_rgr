@@ -1,0 +1,38 @@
+%% Діаграма потоків даних (DFD) системи "Документообіг" (lab05_vulnapp, Варіант 17)
+flowchart LR
+    user([Звичайний користувач / Адміністратор]):::ext
+    attacker([Зовнішній порушник / Скомпрометований користувач]):::ext
+
+    subgraph TB1[Межа довіри 1: Контейнер bpz-vulnapp 127.0.0.1:8080]
+        web[Вебсервер Flask та маршрути /login /search /prefs]
+        auth[Автентифікація та підписані сесії Flask]
+        docs[Контроль доступу документів /document /profile /admin]
+        files[Модуль файлів /download та HTTP-клієнт /fetch]
+    end
+
+    subgraph TB2[Межа довіри 2: Локальне сховище контейнера]
+        db[(SQLite БД docflow.db)]
+        fs[(Каталог вкладень /app/uploads)]
+    end
+
+    subgraph TB3[Межа довіри 3: Ізольована мережа bpz-isolated]
+        internal[Внутрішня служба internal:5001 /secret]
+    end
+
+    user -->|1. HTTP запит + Cookie session/prefs| web
+    attacker -->|2. IDOR / SQLi / CSRF / Path Traversal / Forged Cookie| web
+    web -->|3. Дані входу та перевірка сесії| auth
+    auth -->|4. Запит users / MD5-хеш| db
+    web -->|5. Маршрутизація операцій над документами й ролями| docs
+    docs -->|6. SQL-запити documents, users, comments, audit_log| db
+    db -->|7. Записи документів, користувачів, коментарів| docs
+    web -->|8. Запит файлу ?name=... або URL ?url=...| files
+    files -->|9. Читання файлу з диска| fs
+    fs -->|10. Вміст файлу| files
+    files -->|11. HTTP запит SSRF у bpz-isolated| internal
+    internal -->|12. Відповідь внутрішнього сервісу| files
+    docs -->|13. HTML/JSON відповідь| web
+    files -->|14. Потік файлу / текст| web
+    web -->|15. HTTP відповідь + Set-Cookie| user
+
+    classDef ext fill:#e2e8f0,stroke:#1e293b,stroke-width:2px;

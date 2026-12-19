@@ -1,0 +1,8 @@
+Bandit HIGH знахідок: 3 (поріг <= 0)
+Semgrep ERROR знахідок (з власними правилами): 15 (поріг == 0)
+pip-audit вразливих залежностей: 4 (поріг == 0)
+Gitleaks знайдених секретів: 1 (поріг == 0)
+::error::Quality gate: виявлено 3 HIGH знахідок Bandit
+::error::Quality gate: виявлено 15 ERROR знахідок Semgrep
+::error::Quality gate: виявлено 4 вразливих залежностей pip-audit
+::error::Quality gate: виявлено 1 секретів Gitleaks

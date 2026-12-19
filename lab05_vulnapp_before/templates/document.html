@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }} - Документообіг{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ doc.title }}</h2>
+  <p><strong>ID:</strong> {{ doc.id }} · <strong>Гриф:</strong> {{ doc.classification }} · <strong>owner_id:</strong> {{ doc.owner_id }}</p>
+  <p>{{ doc.content }}</p>
+  {% if doc.attachment %}
+    <p><a class="btn" href="/download?name={{ doc.attachment }}">Завантажити {{ doc.attachment }}</a></p>
+  {% endif %}
+</div>
+<div class="card">
+  <h3>Коментарі</h3>
+  <ul>
+    {% for c in comments %}
+      <li><strong>{{ c.author }}:</strong> {{ c.body|safe }}</li>
+    {% else %}
+      <li>Коментарів ще немає.</li>
+    {% endfor %}
+  </ul>
+  <form method="post" action="/comment/{{ doc.id }}">
+    <p><textarea name="body" rows="2" cols="60" required></textarea></p>
+    <button class="btn" type="submit">Додати коментар</button>
+  </form>
+</div>
+{% endblock %}

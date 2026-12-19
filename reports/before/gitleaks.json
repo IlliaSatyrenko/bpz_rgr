@@ -1,0 +1,26 @@
+[
+ {
+  "Description": "Виявлення жорстко закодованого секретного ключа Flask у lab05_vulnapp",
+  "StartLine": 34,
+  "EndLine": 34,
+  "StartColumn": 20,
+  "EndColumn": 46,
+  "Match": "bpz-docflow-dev-secret-2026",
+  "Secret": "bpz-docflow-dev-secret-2026",
+  "File": "lab05_vulnapp_before/app.py",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 3.986188,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [
+   "secret",
+   "lab05_vulnapp",
+   "CWE-798"
+  ],
+  "RuleID": "vulnapp-hardcoded-secret",
+  "Fingerprint": "lab05_vulnapp_before/app.py:vulnapp-hardcoded-secret:34"
+ }
+]

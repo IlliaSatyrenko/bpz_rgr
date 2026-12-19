@@ -1,0 +1,10 @@
+title = "lab05_vulnapp Strict Gitleaks Config (no allowlist)"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "vulnapp-hardcoded-secret"
+description = "Виявлення жорстко закодованого секретного ключа Flask у lab05_vulnapp"
+regex = '''bpz-docflow-dev-secret-[0-9a-zA-Z\-]+'''
+tags = ["secret", "lab05_vulnapp", "CWE-798"]

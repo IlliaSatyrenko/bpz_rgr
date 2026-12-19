@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Документообіг (lab05_vulnapp - виправлено){% endblock %}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; color: #1e293b; background: #f8fafc; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 2px solid #cbd5e1; margin-bottom: 20px; }
+    nav a { margin-right: 12px; color: #1d4ed8; text-decoration: none; font-weight: 500; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+    th { background: #f1f5f9; }
+    .badge { padding: 2px 8px; border-radius: 4px; font-size: 12px; background: #dcfce7; color: #166534; }
+    .btn { display: inline-block; padding: 6px 12px; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; }
+    .error { color: #b91c1c; background: #fee2e2; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Документообіг</strong> <span class="badge">lab05_vulnapp_after · Варіант 17</span></div>
+    <nav>
+      <a href="/">Головна</a>
+      <a href="/search">Пошук</a>
+      {% if g.user %}
+        <a href="/profile">Профіль ({{ g.user.login }})</a>
+        {% if g.user.role == 'admin' %}
+          <a href="/admin/users">Адміністрування</a>
+        {% endif %}
+        <a href="/logout">Вихід</a>
+      {% else %}
+        <a href="/login">Вхід</a>
+      {% endif %}
+    </nav>
+  </header>
+  {% block content %}{% endblock %}
+</body>
+</html>

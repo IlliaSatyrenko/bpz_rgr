@@ -1,0 +1,14 @@
+FROM python:3.11-slim
+
+WORKDIR /srv/internal
+
+RUN useradd -m -u 10001 internaluser
+
+COPY internal.py /srv/internal/internal.py
+RUN chown -R internaluser:internaluser /srv/internal
+
+USER internaluser
+
+EXPOSE 5001
+
+CMD ["python", "internal.py"]

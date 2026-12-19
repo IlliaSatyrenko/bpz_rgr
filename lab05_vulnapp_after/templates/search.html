@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Пошук - Документообіг{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Пошук документів</h2>
+  <form method="get" action="/search">
+    <input type="text" name="q" value="{{ q }}">
+    <button class="btn" type="submit">Шукати</button>
+  </form>
+  {% if q %}
+    <!-- БЕЗПЕЧНО (усунуто ВРАЗЛИВІСТЬ 6 / CWE-79): автоекранування Jinja2 без |safe -->
+    <p>Результати для запиту: <strong>{{ q }}</strong></p>
+  {% endif %}
+  <ul>
+    {% for doc in documents %}
+      <li><a href="/document/{{ doc.id }}">{{ doc.title }}</a> ({{ doc.classification }})</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

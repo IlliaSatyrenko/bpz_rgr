@@ -1,0 +1,171 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- D:\Education\BPZ7sem\rgr\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Education\BPZ7sem\rgr
+collecting ... collected 14 items
+
+tests/test_regression.py::test_01_health_endpoint PASSED                 [  7%]
+tests/test_regression.py::test_02_login_and_own_document_accessible PASSED [ 14%]
+tests/test_regression.py::test_03_admin_can_view_users_and_confidential_doc PASSED [ 21%]
+tests/test_regression.py::test_04_legitimate_profile_update_works PASSED [ 28%]
+tests/test_regression.py::test_05_vuln01_idor_document_8_blocked FAILED  [ 35%]
+tests/test_regression.py::test_06_vuln02_missing_admin_access_control_blocked FAILED [ 42%]
+tests/test_regression.py::test_07_vuln03_path_traversal_download_blocked FAILED [ 50%]
+tests/test_regression.py::test_08_vuln04_csrf_and_role_tampering_profile_blocked FAILED [ 57%]
+tests/test_regression.py::test_09_vuln05_forged_session_cookie_rejected FAILED [ 64%]
+tests/test_regression.py::test_10_vuln06_admin_ping_authz_and_cmdi_blocked FAILED [ 71%]
+tests/test_regression.py::test_11_companion_sqli_and_error_leak_blocked FAILED [ 78%]
+tests/test_regression.py::test_12_companion_xss_escaped FAILED           [ 85%]
+tests/test_regression.py::test_13_companion_ssrf_internal_blocked FAILED [ 92%]
+tests/test_regression.py::test_14_companion_prefs_json_no_pickle FAILED  [100%]
+
+================================== FAILURES ===================================
+___________________ test_05_vuln01_idor_document_8_blocked ____________________
+
+    def test_05_vuln01_idor_document_8_blocked():
+        """ВРАЗЛИВІСТЬ 5 (CWE-639): kovalenko не має доступу до документа /document/8 (melnyk)."""
+        s = _login("kovalenko", "koval-2026")
+        page = s.get(f"{BASE_URL}/document/8", timeout=5)
+>       assert page.status_code == 403
+E       assert 200 == 403
+E        +  where 200 = <Response [200]>.status_code
+
+tests\test_regression.py:97: AssertionError
+_____________ test_06_vuln02_missing_admin_access_control_blocked _____________
+
+    def test_06_vuln02_missing_admin_access_control_blocked():
+        """ВРАЗЛИВІСТЬ 12 (CWE-862): /admin/users та /admin/users/<uid>/role закриті для не-адмінів."""
+        anon = requests.get(f"{BASE_URL}/admin/users?format=json", timeout=5)
+>       assert anon.status_code in (401, 403)
+E       assert 200 in (401, 403)
+E        +  where 200 = <Response [200]>.status_code
+
+tests\test_regression.py:107: AssertionError
+_______________ test_07_vuln03_path_traversal_download_blocked ________________
+
+    def test_07_vuln03_path_traversal_download_blocked():
+        """ВРАЗЛИВІСТЬ 9 (CWE-22): /download блокує ../../etc/passwd та чужі вкладення."""
+        traversal = requests.get(
+            f"{BASE_URL}/download", params={"name": "../../etc/passwd"}, timeout=5
+        )
+>       assert traversal.status_code in (400, 401, 403, 404)
+E       assert 200 in (400, 401, 403, 404)
+E        +  where 200 = <Response [200]>.status_code
+
+tests\test_regression.py:128: AssertionError
+___________ test_08_vuln04_csrf_and_role_tampering_profile_blocked ____________
+
+    def test_08_vuln04_csrf_and_role_tampering_profile_blocked():
+        """ВРАЗЛИВІСТЬ 8 (CWE-352): POST /profile без CSRF та спроба змінити role блокуються."""
+        s_mel = _login("melnyk", "melnyk-2026")
+        no_csrf = s_mel.post(
+            f"{BASE_URL}/profile",
+            json={"email": "melnyk@docflow.local", "role": "admin"},
+            timeout=5,
+        )
+>       assert no_csrf.status_code in (400, 403)
+E       assert 200 in (400, 403)
+E        +  where 200 = <Response [200]>.status_code
+
+tests\test_regression.py:158: AssertionError
+________________ test_09_vuln05_forged_session_cookie_rejected ________________
+
+    def test_09_vuln05_forged_session_cookie_rejected():
+        """ВРАЗЛИВІСТЬ 1 (CWE-798/565): підписана слабким ключем cookie відхиляється."""
+        serializer = URLSafeTimedSerializer(
+            secret_key=WEAK_SECRET_BEFORE,
+            salt="cookie-session",
+            serializer=TaggedJSONSerializer(),
+            signer_kwargs={"key_derivation": "hmac", "digest_method": hashlib.sha1},
+        )
+        forged = serializer.dumps({"uid": 1, "login": "admin", "role": "admin"})
+        resp = requests.get(f"{BASE_URL}/api/me", cookies={"session": forged}, timeout=5)
+>       assert resp.status_code == 401
+E       assert 200 == 401
+E        +  where 200 = <Response [200]>.status_code
+
+tests\test_regression.py:182: AssertionError
+______________ test_10_vuln06_admin_ping_authz_and_cmdi_blocked _______________
+
+    def test_10_vuln06_admin_ping_authz_and_cmdi_blocked():
+        """ВРАЗЛИВІСТЬ 13 (CWE-862/78): /admin/ping вимагає admin і блокує ін'єкцію команд ОС."""
+        anon = requests.get(
+            f"{BASE_URL}/admin/ping", params={"host": "127.0.0.1; id"}, timeout=5
+        )
+>       assert anon.status_code in (401, 403)
+E       assert 200 in (401, 403)
+E        +  where 200 = <Response [200]>.status_code
+
+tests\test_regression.py:190: AssertionError
+________________ test_11_companion_sqli_and_error_leak_blocked ________________
+
+    def test_11_companion_sqli_and_error_leak_blocked():
+        """ВРАЗЛИВІСТЬ 2 та 3 (CWE-89/209): SQLi та витік SQL-запиту у /login заблоковані."""
+        bypass = requests.post(
+            f"{BASE_URL}/login",
+            json={"login": "admin' --", "password": "x"},
+            timeout=5,
+        )
+>       assert bypass.status_code == 401
+E       assert 200 == 401
+E        +  where 200 = <Response [200]>.status_code
+
+tests\test_regression.py:223: AssertionError
+________________________ test_12_companion_xss_escaped ________________________
+
+    def test_12_companion_xss_escaped():
+        """ВРАЗЛИВІСТЬ 6 (CWE-79): відображений XSS у /search екранується Jinja2."""
+        payload = "<script>alert(1)</script>"
+        resp = requests.get(f"{BASE_URL}/search", params={"q": payload}, timeout=5)
+        assert resp.status_code == 200
+>       assert payload not in resp.text
+E       assert '<script>alert(1)</script>' not in '<!doctype h...dy>\n</html>'
+E         
+E         '<script>alert(1)</script>' is contained here:
+E           <!doctype html>
+E           <html lang="uk">
+E           <head>
+E             <meta charset="utf-8">
+E             <title>Пошук - Документообіг</title>...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests\test_regression.py:239: AssertionError
+___________________ test_13_companion_ssrf_internal_blocked ___________________
+
+    def test_13_companion_ssrf_internal_blocked():
+        """ВРАЗЛИВІСТЬ 10 (CWE-918): /fetch блокує звернення до внутрішньої служби."""
+        s_kov = _login("kovalenko", "koval-2026")
+        resp = s_kov.get(
+            f"{BASE_URL}/fetch",
+            params={"url": "http://internal:5001/secret"},
+            timeout=5,
+        )
+>       assert resp.status_code == 403
+E       assert 200 == 403
+E        +  where 200 = <Response [200]>.status_code
+
+tests\test_regression.py:251: AssertionError
+___________________ test_14_companion_prefs_json_no_pickle ____________________
+
+    def test_14_companion_prefs_json_no_pickle():
+        """ВРАЗЛИВІСТЬ 11 (CWE-502): /prefs використовує JSON замість pickle і HttpOnly/SameSite."""
+        fake_pickle = base64.b64encode(b"gASV\x00\x01\x02invalid").decode("ascii")
+        bad = requests.get(f"{BASE_URL}/prefs", cookies={"prefs": fake_pickle}, timeout=5)
+>       assert bad.status_code == 400
+E       assert 500 == 400
+E        +  where 500 = <Response [500]>.status_code
+
+tests\test_regression.py:259: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_regression.py::test_05_vuln01_idor_document_8_blocked - ass...
+FAILED tests/test_regression.py::test_06_vuln02_missing_admin_access_control_blocked
+FAILED tests/test_regression.py::test_07_vuln03_path_traversal_download_blocked
+FAILED tests/test_regression.py::test_08_vuln04_csrf_and_role_tampering_profile_blocked
+FAILED tests/test_regression.py::test_09_vuln05_forged_session_cookie_rejected
+FAILED tests/test_regression.py::test_10_vuln06_admin_ping_authz_and_cmdi_blocked
+FAILED tests/test_regression.py::test_11_companion_sqli_and_error_leak_blocked
+FAILED tests/test_regression.py::test_12_companion_xss_escaped - assert '<scr...
+FAILED tests/test_regression.py::test_13_companion_ssrf_internal_blocked - as...
+FAILED tests/test_regression.py::test_14_companion_prefs_json_no_pickle - ass...
+======================== 10 failed, 4 passed in 1.55s =========================

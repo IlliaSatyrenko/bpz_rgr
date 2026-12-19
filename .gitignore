@@ -1,0 +1,30 @@
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Office temporary files, OS & IDE artifacts
+~$*.docx
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local databases & logs
+*.db
+*.sqlite3
+*.log

@@ -1,0 +1,165 @@
+=== VULN-01 (AFTER, В5): kovalenko IDOR GET /api/document/8 ===
+$ curl.exe -s -i -b kov.txt http://127.0.0.1:8080/api/document/8
+HTTP/1.1 403 FORBIDDEN
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 22
+Vary: Cookie
+
+{"error":"Forbidden"}
+
+=== VULN-02 (AFTER, В12): Anon & kovalenko /admin/users + role escalation ===
+$ curl.exe -s -i "http://127.0.0.1:8080/admin/users?format=json"
+HTTP/1.1 401 UNAUTHORIZED
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 25
+Vary: Cookie
+
+{"error":"Unauthorized"}
+
+$ curl.exe -s -i -b kov.txt "http://127.0.0.1:8080/admin/users?format=json"
+HTTP/1.1 403 FORBIDDEN
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 22
+Vary: Cookie
+
+{"error":"Forbidden"}
+
+$ curl.exe -s -i -b kov.txt -X POST -H "Content-Type: application/json" -d '{"role":"admin"}' http://127.0.0.1:8080/admin/users/2/role
+HTTP/1.1 403 FORBIDDEN
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 22
+Vary: Cookie
+
+{"error":"Forbidden"}
+
+=== VULN-03 (AFTER, В9): /download anon, authenticated traversal, own file ===
+$ curl.exe -s -i "http://127.0.0.1:8080/download?name=../../etc/passwd"
+HTTP/1.1 401 UNAUTHORIZED
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 25
+Vary: Cookie
+
+{"error":"Unauthorized"}
+
+$ curl.exe -s -i -b kov.txt "http://127.0.0.1:8080/download?name=../../etc/passwd"
+HTTP/1.1 400 BAD REQUEST
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 30
+Vary: Cookie
+
+{"error":"Invalid file name"}
+
+$ curl.exe -s -i -b kov.txt "http://127.0.0.1:8080/download?name=kovalenko_report.txt"
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Disposition: attachment; filename=kovalenko_report.txt
+Content-Type: text/plain; charset=utf-8
+Content-Length: 37
+Last-Modified: Fri, 18 Dec 2026 23:05:26 GMT
+Cache-Control: no-cache
+ETag: "1797635126.8694296-37-3627945242"
+Accept-Ranges: bytes
+Vary: Cookie
+
+Synthetic report owned by kovalenko.
+
+=== VULN-04 (AFTER, В8): POST /profile without CSRF (403) & with CSRF+role (400) ===
+$ curl.exe -s -i -b mel.txt -X POST -H "Content-Type: application/json" -d '{"email":"melnyk@docflow.local","role":"admin"}' http://127.0.0.1:8080/profile
+HTTP/1.1 403 FORBIDDEN
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 42
+Vary: Cookie
+
+{"error":"Invalid or missing CSRF token"}
+
+$ curl.exe -s -i -b mel.txt -X POST -H "Content-Type: application/json" -H "X-CSRF-Token: <token>" -d '{"email":"melnyk@docflow.local","role":"admin"}' http://127.0.0.1:8080/profile
+HTTP/1.1 400 BAD REQUEST
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 39
+Vary: Cookie
+
+{"error":"Forbidden fields: ['role']"}
+
+=== VULN-05 (AFTER, В1): Forged Flask session cookie ===
+$ curl.exe -s -i -H "Cookie: session=<forged-admin-cookie>" http://127.0.0.1:8080/api/me
+HTTP/1.1 401 UNAUTHORIZED
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 25
+Vary: Cookie
+
+{"error":"Unauthorized"}
+
+=== VULN-06 (AFTER, В13): /admin/ping anon (401), admin CMDi (400), admin valid (200) ===
+$ curl.exe -s -i "http://127.0.0.1:8080/admin/ping?host=127.0.0.1;id"
+HTTP/1.1 401 UNAUTHORIZED
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 25
+Vary: Cookie
+
+{"error":"Unauthorized"}
+
+$ curl.exe -s -i -b adm.txt "http://127.0.0.1:8080/admin/ping?host=127.0.0.1;id"
+HTTP/1.1 400 BAD REQUEST
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 31
+Vary: Cookie
+
+{"error":"Invalid IP address"}
+
+$ curl.exe -s -i -b adm.txt "http://127.0.0.1:8080/admin/ping?host=127.0.0.1"
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 298
+Vary: Cookie
+
+{"returncode":0,"stderr":"","stdout":"PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.588 ms\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.588/0.588/0.588/0.000 ms\n"}
+
+=== BONUS SSRF (AFTER, В10): kovalenko /fetch?url=http://internal:5001/secret ===
+$ curl.exe -s -i -b kov.txt "http://127.0.0.1:8080/fetch?url=http://internal:5001/secret"
+HTTP/1.1 403 FORBIDDEN
+Server: gunicorn
+Date: Fri, 18 Dec 2026 23:05:34 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 46
+Vary: Cookie
+
+{"error":"URL host or scheme is not allowed"}
