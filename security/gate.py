@@ -1,4 +1,4 @@
-"""Критерій проходження (Quality Gate) для автоматизованого контролю захищеності lab05_vulnapp."""
+"""Критерій проходження (Quality Gate) для автоматизованого контролю захищеності Vulnerable Flask App (we45)."""
 
 from __future__ import annotations
 

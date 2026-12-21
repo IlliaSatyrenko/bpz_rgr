@@ -1,126 +1,133 @@
 {
   "errors": [],
-  "generated_at": "2026-12-18T23:07:15Z",
+  "generated_at": "2026-12-21T10:13:17Z",
   "metrics": {
     "_totals": {
-      "CONFIDENCE.HIGH": 7,
+      "CONFIDENCE.HIGH": 4,
       "CONFIDENCE.LOW": 1,
       "CONFIDENCE.MEDIUM": 4,
       "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 3,
-      "SEVERITY.LOW": 4,
-      "SEVERITY.MEDIUM": 5,
+      "SEVERITY.HIGH": 1,
+      "SEVERITY.LOW": 6,
+      "SEVERITY.MEDIUM": 2,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 356,
+      "loc": 282,
       "nosec": 0,
       "skipped_tests": 0
     },
-    "lab05_vulnapp_before/app.py": {
-      "CONFIDENCE.HIGH": 6,
-      "CONFIDENCE.LOW": 1,
-      "CONFIDENCE.MEDIUM": 2,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 2,
-      "SEVERITY.LOW": 4,
-      "SEVERITY.MEDIUM": 3,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 238,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
-    "lab05_vulnapp_before/internal.py": {
+    "vulnerable_flask_app_before/app/__init__.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 1,
+      "CONFIDENCE.MEDIUM": 0,
       "CONFIDENCE.UNDEFINED": 0,
       "SEVERITY.HIGH": 0,
       "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 25,
+      "loc": 0,
       "nosec": 0,
       "skipped_tests": 0
     },
-    "lab05_vulnapp_before/seed.py": {
-      "CONFIDENCE.HIGH": 1,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 1,
+    "vulnerable_flask_app_before/app/app.py": {
+      "CONFIDENCE.HIGH": 4,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 4,
       "CONFIDENCE.UNDEFINED": 0,
       "SEVERITY.HIGH": 1,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.LOW": 6,
+      "SEVERITY.MEDIUM": 2,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 93,
+      "loc": 282,
       "nosec": 0,
       "skipped_tests": 0
     }
   },
   "results": [
     {
-      "code": "10 import os\n11 import pickle\n12 import random\n",
-      "col_offset": 0,
-      "end_col_offset": 13,
-      "filename": "lab05_vulnapp_before/app.py",
-      "issue_confidence": "HIGH",
-      "issue_cwe": {
-        "id": 502,
-        "link": "https://cwe.mitre.org/data/definitions/502.html"
-      },
-      "issue_severity": "LOW",
-      "issue_text": "Consider possible security implications associated with pickle module.",
-      "line_number": 11,
-      "line_range": [
-        11
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.7.10/blacklists/blacklist_imports.html#b403-import-pickle",
-      "test_id": "B403",
-      "test_name": "blacklist"
-    },
-    {
-      "code": "13 import sqlite3\n14 import subprocess\n15 import requests\n",
-      "col_offset": 0,
-      "end_col_offset": 17,
-      "filename": "lab05_vulnapp_before/app.py",
-      "issue_confidence": "HIGH",
-      "issue_cwe": {
-        "id": 78,
-        "link": "https://cwe.mitre.org/data/definitions/78.html"
-      },
-      "issue_severity": "LOW",
-      "issue_text": "Consider possible security implications associated with the subprocess module.",
-      "line_number": 14,
-      "line_range": [
-        14
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.7.10/blacklists/blacklist_imports.html#b404-import-subprocess",
-      "test_id": "B404",
-      "test_name": "blacklist"
-    },
-    {
-      "code": "33 # \u0412\u0420\u0410\u0417\u041b\u0418\u0412\u0406\u0421\u0422\u042c 1 (CWE-798): \u0436\u043e\u0440\u0441\u0442\u043a\u043e \u0437\u0430\u043a\u043e\u0434\u043e\u0432\u0430\u043d\u0438\u0439 \u0441\u0435\u043a\u0440\u0435\u0442\u043d\u0438\u0439 \u043a\u043b\u044e\u0447 \u0441\u0435\u0441\u0456\u0457\n34 app.secret_key = \"bpz-docflow-dev-secret-2026\"  # \u0422\u0415\u0421\u0422\u041e\u0412\u0418\u0419 \u041a\u041b\u042e\u0427 - \u043d\u0435 \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u043e\u0432\u0443\u0432\u0430\u0442\u0438 \u043f\u043e\u0437\u0430 \u0441\u0442\u0435\u043d\u0434\u043e\u043c\n35 \n",
-      "col_offset": 17,
-      "end_col_offset": 46,
-      "filename": "lab05_vulnapp_before/app.py",
+      "code": "25 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///test.db'\n26 app.config['SECRET_KEY_HMAC'] = 'secret'\n27 app.config['SECRET_KEY_HMAC_2'] = 'am0r3C0mpl3xK3y'\n",
+      "col_offset": 11,
+      "end_col_offset": 28,
+      "filename": "vulnerable_flask_app_before/app/app.py",
       "issue_confidence": "MEDIUM",
       "issue_cwe": {
         "id": 259,
         "link": "https://cwe.mitre.org/data/definitions/259.html"
       },
       "issue_severity": "LOW",
-      "issue_text": "Possible hardcoded password: 'bpz-docflow-dev-secret-2026'",
-      "line_number": 34,
+      "issue_text": "Possible hardcoded password: 'secret'",
+      "line_number": 26,
       "line_range": [
-        34
+        26
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "64     # \u0412\u0420\u0410\u0417\u041b\u0418\u0412\u0406\u0421\u0422\u042c 4 (CWE-916): \u0441\u043b\u0430\u0431\u043a\u0435 \u0445\u0435\u0448\u0443\u0432\u0430\u043d\u043d\u044f \u043f\u0430\u0440\u043e\u043b\u044f MD5 \u0431\u0435\u0437 \u0441\u043e\u043b\u0456\n65     return hashlib.md5(password.encode(\"utf-8\")).hexdigest()\n66 \n",
+      "code": "26 app.config['SECRET_KEY_HMAC'] = 'secret'\n27 app.config['SECRET_KEY_HMAC_2'] = 'am0r3C0mpl3xK3y'\n28 app.secret_key = 'F12Zr47j\\3yX R~X@H!jmM]Lwf/,?KT'\n",
       "col_offset": 11,
-      "end_col_offset": 48,
-      "filename": "lab05_vulnapp_before/app.py",
+      "end_col_offset": 30,
+      "filename": "vulnerable_flask_app_before/app/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'am0r3C0mpl3xK3y'",
+      "line_number": 27,
+      "line_range": [
+        27
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "27 app.config['SECRET_KEY_HMAC_2'] = 'am0r3C0mpl3xK3y'\n28 app.secret_key = 'F12Zr47j\\3yX R~X@H!jmM]Lwf/,?KT'\n29 app.config['STATIC_FOLDER'] = None\n",
+      "col_offset": 17,
+      "end_col_offset": 50,
+      "filename": "vulnerable_flask_app_before/app/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'F12Zr47j\u0003yX R~X@H!jmM]Lwf/,?KT'",
+      "line_number": 28,
+      "line_range": [
+        28
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "62         user.username = 'admin'\n63         user.password = 'admin123'\n64         db.session.add(user)\n",
+      "col_offset": 24,
+      "end_col_offset": 34,
+      "filename": "vulnerable_flask_app_before/app/app.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'admin123'",
+      "line_number": 63,
+      "line_range": [
+        63
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "140             password = content['password']\n141             hash_pass = hashlib.md5(password).hexdigest()\n142             new_user = User(username, hash_pass)\n",
+      "col_offset": 24,
+      "end_col_offset": 45,
+      "filename": "vulnerable_flask_app_before/app/app.py",
       "issue_confidence": "HIGH",
       "issue_cwe": {
         "id": 327,
@@ -128,39 +135,19 @@
       },
       "issue_severity": "HIGH",
       "issue_text": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
-      "line_number": 65,
+      "line_number": 141,
       "line_range": [
-        65
+        141
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b324_hashlib.html",
       "test_id": "B324",
       "test_name": "hashlib"
     },
     {
-      "code": "69     # \u041f\u043e\u0442\u0435\u043d\u0446\u0456\u0439\u043d\u0438\u0439 FP \u0434\u043b\u044f Bandit B311: \u043d\u0435\u043a\u0440\u0438\u043f\u0442\u043e\u0433\u0440\u0430\u0444\u0456\u0447\u043d\u0438\u0439 \u0432\u0438\u0431\u0456\u0440 \u043a\u043e\u043b\u044c\u043e\u0440\u0443 UI-\u0431\u0435\u0439\u0434\u0436\u0430\n70     return random.choice(AVATAR_COLORS)\n71 \n",
-      "col_offset": 11,
-      "end_col_offset": 39,
-      "filename": "lab05_vulnapp_before/app.py",
-      "issue_confidence": "HIGH",
-      "issue_cwe": {
-        "id": 330,
-        "link": "https://cwe.mitre.org/data/definitions/330.html"
-      },
-      "issue_severity": "LOW",
-      "issue_text": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
-      "line_number": 70,
-      "line_range": [
-        70
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.7.10/blacklists/blacklist_calls.html#b311-random",
-      "test_id": "B311",
-      "test_name": "blacklist"
-    },
-    {
-      "code": "117     # \u0412\u0420\u0410\u0417\u041b\u0418\u0412\u0406\u0421\u0422\u042c 2 (CWE-89): SQL-\u0456\u043d'\u0454\u043a\u0446\u0456\u044f \u0447\u0435\u0440\u0435\u0437 \u043f\u0440\u044f\u043c\u0443 \u043a\u043e\u043d\u043a\u0430\u0442\u0435\u043d\u0430\u0446\u0456\u044e \u0440\u044f\u0434\u043a\u0430\n118     query = f\"SELECT * FROM users WHERE login = '{user_login}' AND password_hash = '{pw_hash}'\"\n119     db = get_db()\n",
-      "col_offset": 12,
-      "end_col_offset": 95,
-      "filename": "lab05_vulnapp_before/app.py",
+      "code": "260                     print(search_term)\n261                     str_query = \"SELECT first_name, last_name, username FROM customer WHERE username = '%s';\" % search_term\n262                     # mycust = Customer.query.filter_by(username = search_term).first()\n",
+      "col_offset": 32,
+      "end_col_offset": 109,
+      "filename": "vulnerable_flask_app_before/app/app.py",
       "issue_confidence": "LOW",
       "issue_cwe": {
         "id": 89,
@@ -168,139 +155,73 @@
       },
       "issue_severity": "MEDIUM",
       "issue_text": "Possible SQL injection vector through string-based query construction.",
-      "line_number": 118,
+      "line_number": 261,
       "line_range": [
-        118
+        261
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b608_hardcoded_sql_expressions.html",
       "test_id": "B608",
       "test_name": "hardcoded_sql_expressions"
     },
     {
-      "code": "263     if raw:\n264         data = pickle.loads(base64.b64decode(raw))\n265         return jsonify({\"prefs\": data}), 200\n",
+      "code": "294         f = request.files['file']\n295         rand = random.randint(1, 100)\n296         fname = secure_filename(f.filename)\n",
       "col_offset": 15,
-      "end_col_offset": 50,
-      "filename": "lab05_vulnapp_before/app.py",
+      "end_col_offset": 37,
+      "filename": "vulnerable_flask_app_before/app/app.py",
       "issue_confidence": "HIGH",
       "issue_cwe": {
-        "id": 502,
-        "link": "https://cwe.mitre.org/data/definitions/502.html"
+        "id": 330,
+        "link": "https://cwe.mitre.org/data/definitions/330.html"
       },
-      "issue_severity": "MEDIUM",
-      "issue_text": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
-      "line_number": 264,
+      "issue_severity": "LOW",
+      "issue_text": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "line_number": 295,
       "line_range": [
-        264
+        295
       ],
-      "more_info": "https://bandit.readthedocs.io/en/1.7.10/blacklists/blacklist_calls.html#b301-pickle",
-      "test_id": "B301",
+      "more_info": "https://bandit.readthedocs.io/en/1.7.10/blacklists/blacklist_calls.html#b311-random",
+      "test_id": "B311",
       "test_name": "blacklist"
     },
     {
-      "code": "299         f\"ping -c 1 {host}\",\n300         shell=True,\n301         capture_output=True,\n302         text=True,\n303         timeout=5,\n304     )\n305     return jsonify({\"stdout\": out.stdout, \"stderr\": out.stderr, \"returncode\": out.returncode}), 200\n306 \n307 \n",
-      "col_offset": 10,
-      "end_col_offset": 5,
-      "filename": "lab05_vulnapp_before/app.py",
+      "code": "318         f = request.files['file']\n319         rand = random.randint(1, 100)\n320         fname = secure_filename(f.filename)\n",
+      "col_offset": 15,
+      "end_col_offset": 37,
+      "filename": "vulnerable_flask_app_before/app/app.py",
       "issue_confidence": "HIGH",
       "issue_cwe": {
-        "id": 78,
-        "link": "https://cwe.mitre.org/data/definitions/78.html"
+        "id": 330,
+        "link": "https://cwe.mitre.org/data/definitions/330.html"
       },
-      "issue_severity": "HIGH",
-      "issue_text": "subprocess call with shell=True identified, security issue.",
-      "line_number": 300,
+      "issue_severity": "LOW",
+      "issue_text": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "line_number": 319,
       "line_range": [
-        298,
-        299,
-        300,
-        301,
-        302,
-        303,
-        304
+        319
       ],
-      "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b602_subprocess_popen_with_shell_equals_true.html",
-      "test_id": "B602",
-      "test_name": "subprocess_popen_with_shell_equals_true"
+      "more_info": "https://bandit.readthedocs.io/en/1.7.10/blacklists/blacklist_calls.html#b311-random",
+      "test_id": "B311",
+      "test_name": "blacklist"
     },
     {
-      "code": "310     # \u041f\u043e\u0442\u0435\u043d\u0446\u0456\u0439\u043d\u0438\u0439 FP \u0434\u043b\u044f Bandit B104: \u043f\u0440\u0438\u0432'\u044f\u0437\u043a\u0430 \u0432\u0441\u0435\u0440\u0435\u0434\u0438\u043d\u0456 \u0456\u0437\u043e\u043b\u044c\u043e\u0432\u0430\u043d\u043e\u0433\u043e Docker-\u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u0430 (\u0445\u043e\u0441\u0442 - 127.0.0.1:8080)\n311     app.run(host=\"0.0.0.0\", port=5000, debug=False)\n",
-      "col_offset": 17,
-      "end_col_offset": 26,
-      "filename": "lab05_vulnapp_before/app.py",
-      "issue_confidence": "MEDIUM",
-      "issue_cwe": {
-        "id": 605,
-        "link": "https://cwe.mitre.org/data/definitions/605.html"
-      },
-      "issue_severity": "MEDIUM",
-      "issue_text": "Possible binding to all interfaces.",
-      "line_number": 311,
-      "line_range": [
-        311
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b104_hardcoded_bind_all_interfaces.html",
-      "test_id": "B104",
-      "test_name": "hardcoded_bind_all_interfaces"
-    },
-    {
-      "code": "29 def main() -> None:\n30     HTTPServer((\"0.0.0.0\", 5001), InternalHandler).serve_forever()\n31 \n",
+      "code": "328 \n329         ydata = yaml.load(y)\n330 \n",
       "col_offset": 16,
-      "end_col_offset": 25,
-      "filename": "lab05_vulnapp_before/internal.py",
-      "issue_confidence": "MEDIUM",
-      "issue_cwe": {
-        "id": 605,
-        "link": "https://cwe.mitre.org/data/definitions/605.html"
-      },
-      "issue_severity": "MEDIUM",
-      "issue_text": "Possible binding to all interfaces.",
-      "line_number": 30,
-      "line_range": [
-        30
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b104_hardcoded_bind_all_interfaces.html",
-      "test_id": "B104",
-      "test_name": "hardcoded_bind_all_interfaces"
-    },
-    {
-      "code": "7 \n8 DB_PATH = os.environ.get(\"DOCFLOW_DB\", \"/tmp/docflow.db\")\n9 UPLOAD_DIR = Path(os.environ.get(\"DOCFLOW_UPLOADS\", \"/app/uploads\"))\n",
-      "col_offset": 39,
-      "end_col_offset": 56,
-      "filename": "lab05_vulnapp_before/seed.py",
-      "issue_confidence": "MEDIUM",
-      "issue_cwe": {
-        "id": 377,
-        "link": "https://cwe.mitre.org/data/definitions/377.html"
-      },
-      "issue_severity": "MEDIUM",
-      "issue_text": "Probable insecure usage of temp file/directory.",
-      "line_number": 8,
-      "line_range": [
-        8
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b108_hardcoded_tmp_directory.html",
-      "test_id": "B108",
-      "test_name": "hardcoded_tmp_directory"
-    },
-    {
-      "code": "13     # \u0412\u0420\u0410\u0417\u041b\u0418\u0412\u0406\u0421\u0422\u042c 4 (CWE-916): \u0441\u043b\u0430\u0431\u043a\u0435 \u0445\u0435\u0448\u0443\u0432\u0430\u043d\u043d\u044f \u043f\u0430\u0440\u043e\u043b\u044f MD5 \u0431\u0435\u0437 \u0441\u043e\u043b\u0456\n14     return hashlib.md5(password.encode(\"utf-8\")).hexdigest()\n15 \n",
-      "col_offset": 11,
-      "end_col_offset": 48,
-      "filename": "lab05_vulnapp_before/seed.py",
+      "end_col_offset": 28,
+      "filename": "vulnerable_flask_app_before/app/app.py",
       "issue_confidence": "HIGH",
       "issue_cwe": {
-        "id": 327,
-        "link": "https://cwe.mitre.org/data/definitions/327.html"
+        "id": 20,
+        "link": "https://cwe.mitre.org/data/definitions/20.html"
       },
-      "issue_severity": "HIGH",
-      "issue_text": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
-      "line_number": 14,
+      "issue_severity": "MEDIUM",
+      "issue_text": "Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().",
+      "line_number": 329,
       "line_range": [
-        14
+        329
       ],
-      "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b324_hashlib.html",
-      "test_id": "B324",
-      "test_name": "hashlib"
+      "more_info": "https://bandit.readthedocs.io/en/1.7.10/plugins/b506_yaml_load.html",
+      "test_id": "B506",
+      "test_name": "yaml_load"
     }
   ]
 }

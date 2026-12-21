@@ -1,3 +1,3 @@
-﻿NAME           IMAGE                          COMMAND                  SERVICE    CREATED         STATUS                   PORTS
-bpz-internal   lab05_vulnapp_after-internal   "python internal.py"     internal   9 seconds ago   Up 7 seconds             
-bpz-vulnapp    lab05_vulnapp_after-vulnapp    "sh -c 'python seed.…"   vulnapp    8 seconds ago   Up 6 seconds (healthy)   127.0.0.1:8080->5000/tcp
+NAMES                  IMAGE                                STATUS              PORTS
+bpz-we45-after-proxy   alpine/socat:1.8.0.1                 Up About a minute   127.0.0.1:5050->5050/tcp
+bpz-we45-after         vulnerable_flask_app_after-vulnapp   Up About a minute   

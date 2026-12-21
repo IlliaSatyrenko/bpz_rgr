@@ -1,165 +1,121 @@
-=== VULN-01 (AFTER, В5): kovalenko IDOR GET /api/document/8 ===
-$ curl.exe -s -i -b kov.txt http://127.0.0.1:8080/api/document/8
+=== VULN-01 (CWE-347 / CWE-639): Unsigned alg=none JWT on GET /get/1 ===
+$ curl.exe -s -i -H "Authorization: <alg:none-jwt>" http://127.0.0.1:5050/get/1
+HTTP/1.1 401 UNAUTHORIZED
+Server: gunicorn
+Date: Mon, 21 Dec 2026 10:11:08 GMT
+Connection: close
+Content-Type: application/json
+Content-Length: 26
+
+{"Error":"Invalid Token"}
+
+=== VULN-02 (CWE-639): IDOR on GET /get/2 & POST /fetch/customer (id=2) ===
+$ curl.exe -s -i -H "Authorization: <low-priv-jwt>" http://127.0.0.1:5050/get/2
 HTTP/1.1 403 FORBIDDEN
 Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
+Date: Mon, 21 Dec 2026 10:11:08 GMT
 Connection: close
 Content-Type: application/json
 Content-Length: 22
-Vary: Cookie
 
-{"error":"Forbidden"}
+{"Error":"Forbidden"}
 
-=== VULN-02 (AFTER, В12): Anon & kovalenko /admin/users + role escalation ===
-$ curl.exe -s -i "http://127.0.0.1:8080/admin/users?format=json"
-HTTP/1.1 401 UNAUTHORIZED
-Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
-Connection: close
-Content-Type: application/json
-Content-Length: 25
-Vary: Cookie
-
-{"error":"Unauthorized"}
-
-$ curl.exe -s -i -b kov.txt "http://127.0.0.1:8080/admin/users?format=json"
+$ curl.exe -s -i -X POST -H "Content-Type: application/json" -H "Authorization: <low-priv-jwt>" -d '{"id":2}' http://127.0.0.1:5050/fetch/customer
 HTTP/1.1 403 FORBIDDEN
 Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
+Date: Mon, 21 Dec 2026 10:11:08 GMT
 Connection: close
 Content-Type: application/json
 Content-Length: 22
-Vary: Cookie
 
-{"error":"Forbidden"}
+{"Error":"Forbidden"}
 
-$ curl.exe -s -i -b kov.txt -X POST -H "Content-Type: application/json" -d '{"role":"admin"}' http://127.0.0.1:8080/admin/users/2/role
-HTTP/1.1 403 FORBIDDEN
-Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
-Connection: close
-Content-Type: application/json
-Content-Length: 22
-Vary: Cookie
-
-{"error":"Forbidden"}
-
-=== VULN-03 (AFTER, В9): /download anon, authenticated traversal, own file ===
-$ curl.exe -s -i "http://127.0.0.1:8080/download?name=../../etc/passwd"
+=== VULN-03 (CWE-798): Forged HS256 JWT using hardcoded secret 'secret' ===
+$ curl.exe -s -i -X POST -H "Content-Type: application/json" -H "Authorization: <forged-hs256-jwt>" -d '{"id":1}' http://127.0.0.1:5050/fetch/customer
 HTTP/1.1 401 UNAUTHORIZED
 Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
+Date: Mon, 21 Dec 2026 10:11:08 GMT
 Connection: close
 Content-Type: application/json
-Content-Length: 25
-Vary: Cookie
+Content-Length: 26
 
-{"error":"Unauthorized"}
+{"Error":"Invalid Token"}
 
-$ curl.exe -s -i -b kov.txt "http://127.0.0.1:8080/download?name=../../etc/passwd"
-HTTP/1.1 400 BAD REQUEST
-Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
-Connection: close
-Content-Type: application/json
-Content-Length: 30
-Vary: Cookie
-
-{"error":"Invalid file name"}
-
-$ curl.exe -s -i -b kov.txt "http://127.0.0.1:8080/download?name=kovalenko_report.txt"
-HTTP/1.1 200 OK
-Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
-Connection: close
-Content-Disposition: attachment; filename=kovalenko_report.txt
-Content-Type: text/plain; charset=utf-8
-Content-Length: 37
-Last-Modified: Fri, 18 Dec 2026 23:05:26 GMT
-Cache-Control: no-cache
-ETag: "1797635126.8694296-37-3627945242"
-Accept-Ranges: bytes
-Vary: Cookie
-
-Synthetic report owned by kovalenko.
-
-=== VULN-04 (AFTER, В8): POST /profile without CSRF (403) & with CSRF+role (400) ===
-$ curl.exe -s -i -b mel.txt -X POST -H "Content-Type: application/json" -d '{"email":"melnyk@docflow.local","role":"admin"}' http://127.0.0.1:8080/profile
-HTTP/1.1 403 FORBIDDEN
-Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
-Connection: close
-Content-Type: application/json
-Content-Length: 42
-Vary: Cookie
-
-{"error":"Invalid or missing CSRF token"}
-
-$ curl.exe -s -i -b mel.txt -X POST -H "Content-Type: application/json" -H "X-CSRF-Token: <token>" -d '{"email":"melnyk@docflow.local","role":"admin"}' http://127.0.0.1:8080/profile
-HTTP/1.1 400 BAD REQUEST
-Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
-Connection: close
-Content-Type: application/json
-Content-Length: 39
-Vary: Cookie
-
-{"error":"Forbidden fields: ['role']"}
-
-=== VULN-05 (AFTER, В1): Forged Flask session cookie ===
-$ curl.exe -s -i -H "Cookie: session=<forged-admin-cookie>" http://127.0.0.1:8080/api/me
+=== VULN-04 (CWE-306 / CWE-502): Unauthenticated YAML deserialization on POST /yaml_hammer ===
+$ curl.exe -s -i -X POST -F "file=@yaml_rce_poc.yml" http://127.0.0.1:5050/yaml_hammer
 HTTP/1.1 401 UNAUTHORIZED
 Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
-Connection: close
-Content-Type: application/json
-Content-Length: 25
-Vary: Cookie
-
-{"error":"Unauthorized"}
-
-=== VULN-06 (AFTER, В13): /admin/ping anon (401), admin CMDi (400), admin valid (200) ===
-$ curl.exe -s -i "http://127.0.0.1:8080/admin/ping?host=127.0.0.1;id"
-HTTP/1.1 401 UNAUTHORIZED
-Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
-Connection: close
-Content-Type: application/json
-Content-Length: 25
-Vary: Cookie
-
-{"error":"Unauthorized"}
-
-$ curl.exe -s -i -b adm.txt "http://127.0.0.1:8080/admin/ping?host=127.0.0.1;id"
-HTTP/1.1 400 BAD REQUEST
-Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
+Date: Mon, 21 Dec 2026 10:11:08 GMT
 Connection: close
 Content-Type: application/json
 Content-Length: 31
-Vary: Cookie
 
-{"error":"Invalid IP address"}
+{"Error":"Not Authenticated!"}
 
-$ curl.exe -s -i -b adm.txt "http://127.0.0.1:8080/admin/ping?host=127.0.0.1"
+=== VULN-05 (CWE-89): SQL injection in POST /search ===
+$ curl.exe -s -i -X POST -H "Content-Type: application/json" -H "Authorization: <admin-jwt>" -d '{"search":"' UNION SELECT username, password, 'x' FROM user --"}' http://127.0.0.1:5050/search
 HTTP/1.1 200 OK
 Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
+Date: Mon, 21 Dec 2026 10:11:08 GMT
 Connection: close
 Content-Type: application/json
-Content-Length: 298
-Vary: Cookie
+Content-Length: 3
 
-{"returncode":0,"stderr":"","stdout":"PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.588 ms\n\n--- 127.0.0.1 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.588/0.588/0.588/0.000 ms\n"}
+[]
 
-=== BONUS SSRF (AFTER, В10): kovalenko /fetch?url=http://internal:5001/secret ===
-$ curl.exe -s -i -b kov.txt "http://127.0.0.1:8080/fetch?url=http://internal:5001/secret"
-HTTP/1.1 403 FORBIDDEN
+=== VULN-06 (CWE-1336): SSTI in 404 handler (GET /{{7*7}} and GET /{{config}}) ===
+$ curl.exe -s -i "http://127.0.0.1:5050/%7B%7B7*7%7D%7D"
+HTTP/1.1 404 NOT FOUND
 Server: gunicorn
-Date: Fri, 18 Dec 2026 23:05:34 GMT
+Date: Mon, 21 Dec 2026 10:11:08 GMT
 Connection: close
-Content-Type: application/json
-Content-Length: 46
-Vary: Cookie
+Content-Type: text/html; charset=utf-8
+Content-Length: 462
 
-{"error":"URL host or scheme is not allowed"}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vulnerable Flask App (Hardened)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; color: #0f172a; }
+        .card { max-width: 680px; padding: 1.5rem; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        
+<h1>Error 404</h1>
+<p>Resource not found</p>
+
+    </div>
+</body>
+</html>
+
+$ curl.exe -s -i "http://127.0.0.1:5050/%7B%7Bconfig%7D%7D"
+HTTP/1.1 404 NOT FOUND
+Server: gunicorn
+Date: Mon, 21 Dec 2026 10:11:08 GMT
+Connection: close
+Content-Type: text/html; charset=utf-8
+Content-Length: 462
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vulnerable Flask App (Hardened)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; color: #0f172a; }
+        .card { max-width: 680px; padding: 1.5rem; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        
+<h1>Error 404</h1>
+<p>Resource not found</p>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% extends "layout.html" %}
+{% block body %}
+<h1>DOCX Upload (Admin)</h1>
+<form action="/xxe_uploader" method="POST" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".docx" />
+    <input type="submit" value="Upload" />
+</form>
+{% endblock %}

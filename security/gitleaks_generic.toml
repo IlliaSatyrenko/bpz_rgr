@@ -1,0 +1,20 @@
+title = "Generic Flask / Python Secret Detection (no target literals)"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "python-hardcoded-secret-key"
+description = "Жорстко закодований SECRET_KEY / HMAC / JWT ключ у конфігурації Python/Flask"
+regex = '''(?i)(secret_key[a-z0-9_]*|jwt_secret[a-z0-9_]*)\s*['"]?\]?\s*=\s*['"]([^'"]{4,})['"]'''
+path = '''\.py$'''
+keywords = ["secret", "jwt"]
+tags = ["secret", "generic", "CWE-798"]
+
+[[rules]]
+id = "python-hardcoded-password-literal"
+description = "Жорстко закодований пароль у змінній або полі .password"
+regex = '''(?i)\.password\s*=\s*['"]([^'"]{4,})['"]'''
+path = '''\.py$'''
+keywords = ["password"]
+tags = ["password", "generic", "CWE-798"]

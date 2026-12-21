@@ -1,38 +1,34 @@
-%% Діаграма потоків даних (DFD) системи "Документообіг" (lab05_vulnapp, Варіант 17)
 flowchart LR
-    user([Звичайний користувач / Адміністратор]):::ext
-    attacker([Зовнішній порушник / Скомпрометований користувач]):::ext
+    U["Зовнішня сутність:<br/>Користувач / Адміністратор"]
+    A["Зовнішня сутність:<br/>Порушник"]
 
-    subgraph TB1[Межа довіри 1: Контейнер bpz-vulnapp 127.0.0.1:8080]
-        web[Вебсервер Flask та маршрути /login /search /prefs]
-        auth[Автентифікація та підписані сесії Flask]
-        docs[Контроль доступу документів /document /profile /admin]
-        files[Модуль файлів /download та HTTP-клієнт /fetch]
+    subgraph INGRESS["Межа довіри TB0: Хост -> bpz-ingress"]
+        PX["Процес P0:<br/>TCP-proxy (alpine/socat)<br/>127.0.0.1:5050"]
     end
 
-    subgraph TB2[Межа довіри 2: Локальне сховище контейнера]
-        db[(SQLite БД docflow.db)]
-        fs[(Каталог вкладень /app/uploads)]
+    subgraph ISO["Межа довіри TB1: Ізольована мережа bpz-isolated (internal: true)"]
+        P1["Процес P1:<br/>Маршрутизація / HTTP<br/>(Tornado/Gunicorn + /, 404)"]
+        P2["Процес P2:<br/>Автентифікація та JWT<br/>(/login, /register/*)"]
+        P3["Процес P3:<br/>API клієнтів та пошук<br/>(/get, /fetch/customer, /search)"]
+        P4["Процес P4:<br/>Обробка файлів<br/>(/yaml_hammer, /xxe_uploader)"]
     end
 
-    subgraph TB3[Межа довіри 3: Ізольована мережа bpz-isolated]
-        internal[Внутрішня служба internal:5001 /secret]
+    subgraph STORE["Межа довіри TB2: Локальне сховище контейнера"]
+        D1[("Сховище D1:<br/>SQLite test.db / app.db<br/>(user, customer)")]
+        D2[("Сховище D2:<br/>Каталог /apps/Files/<br/>(завантажені YAML/DOCX)")]
     end
 
-    user -->|1. HTTP запит + Cookie session/prefs| web
-    attacker -->|2. IDOR / SQLi / CSRF / Path Traversal / Forged Cookie| web
-    web -->|3. Дані входу та перевірка сесії| auth
-    auth -->|4. Запит users / MD5-хеш| db
-    web -->|5. Маршрутизація операцій над документами й ролями| docs
-    docs -->|6. SQL-запити documents, users, comments, audit_log| db
-    db -->|7. Записи документів, користувачів, коментарів| docs
-    web -->|8. Запит файлу ?name=... або URL ?url=...| files
-    files -->|9. Читання файлу з диска| fs
-    fs -->|10. Вміст файлу| files
-    files -->|11. HTTP запит SSRF у bpz-isolated| internal
-    internal -->|12. Відповідь внутрішнього сервісу| files
-    docs -->|13. HTML/JSON відповідь| web
-    files -->|14. Потік файлу / текст| web
-    web -->|15. HTTP відповідь + Set-Cookie| user
-
-    classDef ext fill:#e2e8f0,stroke:#1e293b,stroke-width:2px;
+    U -->|"F1: HTTP + JWT"| PX
+    A -->|"F2: Атакуючі HTTP-запити"| PX
+    PX -->|"F3: Форвардинг TCP:5050"| P1
+    P1 -->|"F14: HTTP-відповідь"| PX
+    PX -->|"F13: Відповідь клієнту"| U
+    P1 -->|"F4: Дані входу / реєстрації"| P2
+    P2 -->|"F5: Читання / запис user"| D1
+    P1 -->|"F6: Запит клієнтів / пошук"| P3
+    P3 -->|"F7: SQL-запит customer"| D1
+    D1 -->|"F8: Рядки БД"| P3
+    P3 -->|"F9: JSON клієнта"| P1
+    P1 -->|"F10: Завантажений файл"| P4
+    P4 -->|"F11: Збереження / читання файлу"| D2
+    P4 -->|"F12: Результат парсингу YAML/XML"| P1

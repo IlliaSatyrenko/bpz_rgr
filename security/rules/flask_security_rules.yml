@@ -1,0 +1,91 @@
+rules:
+  - id: flask-jwt-verify-disabled
+    languages: [python]
+    severity: ERROR
+    message: >
+      Вимкнено перевірку підпису JWT (CWE-347): виклик jwt.decode без верифікації
+      підпису дозволяє підробку токена та обхід автентифікації.
+    metadata:
+      cwe: "CWE-347"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+    pattern-either:
+      - pattern: jwt.decode(..., verify=False, ...)
+      - pattern: |
+          jwt.decode(..., options={..., "verify_signature": False, ...}, ...)
+
+  - id: flask-hardcoded-secret-config
+    languages: [python]
+    severity: ERROR
+    message: >
+      Жорстко закодований секретний ключ у конфігурації Flask (CWE-798):
+      передайте значення через змінні середовища або згенеруйте ефемерний ключ.
+    metadata:
+      cwe: "CWE-798"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+    pattern-either:
+      - pattern: $APP.secret_key = "..."
+      - patterns:
+          - pattern: $APP.config[$KEY] = "..."
+          - metavariable-regex:
+              metavariable: $KEY
+              regex: ^['"].*(SECRET|HMAC|JWT).*['"]$
+
+  - id: flask-orm-idor-query-get
+    languages: [python]
+    severity: ERROR
+    message: >
+      Можливий IDOR / BOLA (CWE-639): маршрут отримує об'єкт БД за первинним
+      ключем через .query.get(...) без видимої перевірки власника або авторизації.
+    metadata:
+      cwe: "CWE-639"
+      owasp: "A01:2021 - Broken Access Control"
+    patterns:
+      - pattern: |
+          @app.route(...)
+          def $FUNC(...):
+              ...
+              $OBJ = $MODEL.query.get($ID)
+              ...
+      - pattern-not-inside: |
+          @app.route(...)
+          def $FUNC(...):
+              ...
+              $OBJ = $MODEL.query.get($ID)
+              ...
+              if $OBJ.owner_id != ...:
+                  ...
+
+  - id: flask-unsafe-yaml-load
+    languages: [python]
+    severity: ERROR
+    message: >
+      Небезпечна десеріалізація YAML (CWE-502): використання yaml.load() без
+      Loader=yaml.SafeLoader може призвести до виконання довільного коду (RCE).
+    metadata:
+      cwe: "CWE-502"
+      owasp: "A08:2021 - Software and Data Integrity Failures"
+    patterns:
+      - pattern: yaml.load($DATA)
+      - pattern-not: yaml.load($DATA, Loader=yaml.SafeLoader)
+      - pattern-not: yaml.load($DATA, Loader=SafeLoader)
+
+  - id: flask-ssti-render-template-string
+    languages: [python]
+    severity: ERROR
+    message: >
+      Можлива ін'єкція шаблонів SSTI (CWE-1336): render_template_string()
+      викликається на динамічно сформованому рядку шаблону.
+    metadata:
+      cwe: "CWE-1336"
+      owasp: "A03:2021 - Injection"
+    pattern-either:
+      - pattern: |
+          $TPL = $FMT % $ARG
+          ...
+          render_template_string($TPL, ...)
+      - pattern: |
+          render_template_string($FMT % $ARG, ...)
+      - pattern: |
+          render_template_string($FMT.format(...), ...)
+      - pattern: |
+          render_template_string(f"...", ...)

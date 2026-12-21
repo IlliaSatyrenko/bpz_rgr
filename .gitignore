@@ -26,5 +26,6 @@ Thumbs.db
 
 # Local databases & logs
 *.db
+!vulnerable_flask_app_before/app/test.db
 *.sqlite3
 *.log

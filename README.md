@@ -1,30 +1,56 @@
-# Аудит захищеності "Документообіг" (`lab05_vulnapp`, РГР Варіант 17)
+# РГР з дисципліни "Безпека програмного забезпечення" (Варіант 17)
 
-**Профіль аудиту:** `Vulnerable Flask App` (Python) - контроль доступу та IDOR.
-Дві версії застосунку навмисно рознесено у **дві окремі папки** для зручної навігації:
-- `lab05_vulnapp_before/` - початкова вразлива версія (`ВРАЗЛИВІСТЬ 1`-`13` + `CWE-384`, `Flask 2.2.4`, `Werkzeug 2.2.3`, `Jinja2 3.1.2`, `requests 2.31.0`)
-- `lab05_vulnapp_after/` - виправлена версія (Reference Monitor, CSRF, нормалізація шляхів, `scrypt`, `USER appuser`, `gunicorn --preload`, `Flask 3.1.3`, `Werkzeug 3.1.9`, `Jinja2 3.1.6`, `requests 2.33.1`)
+- **Студент:** Сатиренко Ілля Юрійович, група ІП-31 (ФІОТ, каф. ІПІ, КПІ ім. Ігоря Сікорського)
+- **Викладач:** д-р філософії, ст. викл. каф. ІПІ Соколовський Владислав Володимирович
+- **Об'єкт аудиту:** незмінений upstream `we45/Vulnerable-Flask-App` (гілка `master`, коміт `b6a4f97afd466e83e1f60781494252dec1c37039`)
+- **Профіль варіанта:** контроль доступу та IDOR
 
-## Інші каталоги
-- `security/` - `Dockerfile.scanner`, власні shift-left правила Semgrep (`rules/vulnapp_ac_rules.yml`), `gitleaks_strict.toml`, `gate.py`
-- `tools/` - калькулятор CVSS v3.1 (`cvss.py`), пакетний розрахунок (`scoring.py`), генератор PNG-діаграм (`render_diagrams.py`)
-- `tests/test_regression.py` - 4 функціональні + 10 регресійних тестів безпеки (`pytest`, разом 14 тестів)
-- `evidence/` - докази експлуатації `before/` та перевірки `after/` (`poc_output.json`, `curl_proofs.txt`, `pytest_*.txt`, `docker_ps.txt`, `screenshots/*.png`)
-- `reports/` - звіти `Bandit`, `Semgrep` (`default` і `with_custom`), `pip-audit`, CycloneDX `sbom.json`, `Gitleaks`, `gate.txt` (`before/` і `after/`)
-- `docs/` - модель загроз (`threat_model.md`), DFD (`dfd.mmd`), тріаж (`triage.md`), оцінки CVSS (`cvss_scores.json`), діаграми (`diagrams/*.png`), фінальний звіт (`RGR_Variant17_BPZ_2026.docx`, `RGR_Variant17_BPZ_2026.pdf`)
+## Структура проєкту
 
-## Локальний запуск (обов'язково зупиняти через `down -v`)
+- `vulnerable_flask_app_before/` - незмінений upstream-код `we45/Vulnerable-Flask-App` у `app/` + `Dockerfile` (Python 2.7) і `docker-compose.yml` з ізольованою мережею `bpz-isolated (internal: true)` та TCP-проксі `alpine/socat`.
+- `vulnerable_flask_app_after/` - виправлена версія (Python 3.11, Gunicorn `--preload`, `USER appuser` UID 10001, Reference Monitor JWT HS256, `owner_id` перевірки, `yaml.safe_load`, `defusedxml`, параметризований ORM, `scrypt`, `AuditLog`, маскування `ccn`).
+- `security/` - універсальні правила Semgrep (`rules/flask_security_rules.yml`), універсальна конфігурація Gitleaks (`gitleaks_generic.toml`) та `gate.py` (Quality Gate).
+- `reports/before/` та `reports/after/` - сирі JSON/TXT звіти `bandit`, `semgrep`, `pip-audit`, `cyclonedx-py`, `gitleaks` та `gate.txt`.
+- `evidence/` - PoC-скрипт (`poc_verify.py`), сирі `curl_proofs.txt`, `pytest_*.txt`, `isolation_proof.txt`, `docker_ps.txt` та реальні скріншоти браузера Edge (`screenshots/`).
+- `tests/test_regression.py` - 14 регресійних тестів (4 функціональні + 10 безпекових).
+- `docs/` - `threat_model.md`, `triage.md`, `dfd.mmd`, `cvss_scores.json`, `diagrams/*.png`, підсумкові `RGR_Variant17_BPZ_2026.docx` та `.pdf`.
 
-Вразлива версія (`before`):
+## Швидкий запуск (PowerShell)
+
+### 1. Вразлива версія (`before`) та живі перевірки
+
 ```powershell
-docker compose -f lab05_vulnapp_before/docker-compose.yml up -d --build --wait
-.\.venv\Scripts\pytest.exe -v tests/test_regression.py
-docker compose -f lab05_vulnapp_before/docker-compose.yml down -v
+docker compose -f vulnerable_flask_app_before/docker-compose.yml up -d --build
+.\.venv\Scripts\python.exe evidence/poc_verify.py --state before
+$env:TARGET_STATE = "before"
+$env:BASE_URL = "http://127.0.0.1:5050"
+.\.venv\Scripts\python.exe -m pytest -v --tb=short tests/test_regression.py
+docker compose -f vulnerable_flask_app_before/docker-compose.yml down -v
 ```
 
-Виправлена версія (`after`):
+### 2. Виправлена версія (`after`) та регресійні тести
+
 ```powershell
-docker compose --env-file .env -f lab05_vulnapp_after/docker-compose.yml up -d --build --wait
-.\.venv\Scripts\pytest.exe -v tests/test_regression.py
-docker compose -f lab05_vulnapp_after/docker-compose.yml down -v
+Copy-Item .env.example .env -ErrorAction SilentlyContinue
+docker compose --env-file .env -f vulnerable_flask_app_after/docker-compose.yml up -d --build
+.\.venv\Scripts\python.exe evidence/poc_verify.py --state after
+$env:TARGET_STATE = "after"
+$env:BASE_URL = "http://127.0.0.1:5050"
+.\.venv\Scripts\python.exe -m pytest -v --tb=short tests/test_regression.py
+docker compose -f vulnerable_flask_app_after/docker-compose.yml down -v
 ```
+
+### 3. Перевірка Quality Gate
+
+```powershell
+.\.venv\Scripts\python.exe security/gate.py --reports-dir reports/before
+.\.venv\Scripts\python.exe security/gate.py --reports-dir reports/after
+```
+
+### 4. Повторна генерація діаграм
+
+```powershell
+python tools/render_diagrams.py
+```
+
+Примітка: файл `.env` не додається до репозиторію (використовуйте `.env.example`). Без `--env-file .env` контейнер `after` генерує ефемерні 256-бітні ключі через `secrets.token_hex(32)` і ділить їх між воркерами Gunicorn завдяки прапору `--preload`.

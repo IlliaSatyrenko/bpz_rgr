@@ -1,22 +1,22 @@
-﻿============================= test session starts =============================
+============================= test session starts =============================
 platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- D:\Education\BPZ7sem\rgr\.venv\Scripts\python.exe
 cachedir: .pytest_cache
 rootdir: D:\Education\BPZ7sem\rgr
 collecting ... collected 14 items
 
-tests/test_regression.py::test_01_health_endpoint PASSED                 [  7%]
-tests/test_regression.py::test_02_login_and_own_document_accessible PASSED [ 14%]
-tests/test_regression.py::test_03_admin_can_view_users_and_confidential_doc PASSED [ 21%]
-tests/test_regression.py::test_04_legitimate_profile_update_works PASSED [ 28%]
-tests/test_regression.py::test_05_vuln01_idor_document_8_blocked PASSED  [ 35%]
-tests/test_regression.py::test_06_vuln02_missing_admin_access_control_blocked PASSED [ 42%]
-tests/test_regression.py::test_07_vuln03_path_traversal_download_blocked PASSED [ 50%]
-tests/test_regression.py::test_08_vuln04_csrf_and_role_tampering_profile_blocked PASSED [ 57%]
-tests/test_regression.py::test_09_vuln05_forged_session_cookie_rejected PASSED [ 64%]
-tests/test_regression.py::test_10_vuln06_admin_ping_authz_and_cmdi_blocked PASSED [ 71%]
-tests/test_regression.py::test_11_companion_sqli_and_error_leak_blocked PASSED [ 78%]
-tests/test_regression.py::test_12_companion_xss_escaped PASSED           [ 85%]
-tests/test_regression.py::test_13_companion_ssrf_internal_blocked PASSED [ 92%]
-tests/test_regression.py::test_14_companion_prefs_json_no_pickle PASSED  [100%]
+tests/test_regression.py::test_01_index_endpoint PASSED                  [  7%]
+tests/test_regression.py::test_02_login_returns_jwt PASSED               [ 14%]
+tests/test_regression.py::test_03_fetch_customer_authorized PASSED       [ 21%]
+tests/test_regression.py::test_04_search_customer_legitimate PASSED      [ 28%]
+tests/test_regression.py::test_05_vuln01_unsigned_jwt_alg_none_blocked PASSED [ 35%]
+tests/test_regression.py::test_06_vuln02_idor_other_customer_blocked PASSED [ 42%]
+tests/test_regression.py::test_07_vuln03_forged_jwt_hardcoded_secret_blocked PASSED [ 50%]
+tests/test_regression.py::test_08_vuln04_unauthenticated_yaml_rce_blocked PASSED [ 57%]
+tests/test_regression.py::test_09_vuln05_sqli_search_blocked PASSED      [ 64%]
+tests/test_regression.py::test_10_vuln06_ssti_404_blocked PASSED         [ 71%]
+tests/test_regression.py::test_11_companion_unauth_xxe_endpoints_blocked PASSED [ 78%]
+tests/test_regression.py::test_12_companion_unauth_yaml_and_role_escalation_blocked PASSED [ 85%]
+tests/test_regression.py::test_13_companion_index_no_url_map_leak PASSED [ 92%]
+tests/test_regression.py::test_14_companion_ccn_masked PASSED            [100%]
 
-============================= 14 passed in 3.27s ==============================
+============================= 14 passed in 2.19s ==============================

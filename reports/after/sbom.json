@@ -1,6 +1,21 @@
 {
   "components": [
     {
+      "bom-ref": "requirements-L11",
+      "description": "requirements line 11: Faker==36.1.1",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "type": "distribution",
+          "url": "https://pypi.org/simple/Faker/"
+        }
+      ],
+      "name": "Faker",
+      "purl": "pkg:pypi/faker@36.1.1",
+      "type": "library",
+      "version": "36.1.1"
+    },
+    {
       "bom-ref": "requirements-L1",
       "description": "requirements line 1: Flask==3.1.3",
       "externalReferences": [
@@ -14,6 +29,21 @@
       "purl": "pkg:pypi/flask@3.1.3",
       "type": "library",
       "version": "3.1.3"
+    },
+    {
+      "bom-ref": "requirements-L4",
+      "description": "requirements line 4: Flask-SQLAlchemy==3.1.1",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "type": "distribution",
+          "url": "https://pypi.org/simple/Flask-SQLAlchemy/"
+        }
+      ],
+      "name": "Flask-SQLAlchemy",
+      "purl": "pkg:pypi/flask-sqlalchemy@3.1.1",
+      "type": "library",
+      "version": "3.1.1"
     },
     {
       "bom-ref": "requirements-L3",
@@ -31,6 +61,51 @@
       "version": "3.1.6"
     },
     {
+      "bom-ref": "requirements-L6",
+      "description": "requirements line 6: PyJWT==2.15.1",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "type": "distribution",
+          "url": "https://pypi.org/simple/PyJWT/"
+        }
+      ],
+      "name": "PyJWT",
+      "purl": "pkg:pypi/pyjwt@2.15.1",
+      "type": "library",
+      "version": "2.15.1"
+    },
+    {
+      "bom-ref": "requirements-L7",
+      "description": "requirements line 7: PyYAML==6.0.2",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "type": "distribution",
+          "url": "https://pypi.org/simple/PyYAML/"
+        }
+      ],
+      "name": "PyYAML",
+      "purl": "pkg:pypi/pyyaml@6.0.2",
+      "type": "library",
+      "version": "6.0.2"
+    },
+    {
+      "bom-ref": "requirements-L5",
+      "description": "requirements line 5: SQLAlchemy==2.0.38",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "type": "distribution",
+          "url": "https://pypi.org/simple/SQLAlchemy/"
+        }
+      ],
+      "name": "SQLAlchemy",
+      "purl": "pkg:pypi/sqlalchemy@2.0.38",
+      "type": "library",
+      "version": "2.0.38"
+    },
+    {
       "bom-ref": "requirements-L2",
       "description": "requirements line 2: Werkzeug==3.1.9",
       "externalReferences": [
@@ -46,8 +121,23 @@
       "version": "3.1.9"
     },
     {
-      "bom-ref": "requirements-L5",
-      "description": "requirements line 5: gunicorn==23.0.0",
+      "bom-ref": "requirements-L10",
+      "description": "requirements line 10: defusedxml==0.7.1",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "type": "distribution",
+          "url": "https://pypi.org/simple/defusedxml/"
+        }
+      ],
+      "name": "defusedxml",
+      "purl": "pkg:pypi/defusedxml@0.7.1",
+      "type": "library",
+      "version": "0.7.1"
+    },
+    {
+      "bom-ref": "requirements-L12",
+      "description": "requirements line 12: gunicorn==23.0.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
@@ -61,24 +151,48 @@
       "version": "23.0.0"
     },
     {
-      "bom-ref": "requirements-L4",
-      "description": "requirements line 4: requests==2.33.1",
+      "bom-ref": "requirements-L9",
+      "description": "requirements line 9: lxml==6.1.0",
       "externalReferences": [
         {
           "comment": "implicit dist url",
           "type": "distribution",
-          "url": "https://pypi.org/simple/requests/"
+          "url": "https://pypi.org/simple/lxml/"
         }
       ],
-      "name": "requests",
-      "purl": "pkg:pypi/requests@2.33.1",
+      "name": "lxml",
+      "purl": "pkg:pypi/lxml@6.1.0",
       "type": "library",
-      "version": "2.33.1"
+      "version": "6.1.0"
+    },
+    {
+      "bom-ref": "requirements-L8",
+      "description": "requirements line 8: python-docx==1.1.2",
+      "externalReferences": [
+        {
+          "comment": "implicit dist url",
+          "type": "distribution",
+          "url": "https://pypi.org/simple/python-docx/"
+        }
+      ],
+      "name": "python-docx",
+      "purl": "pkg:pypi/python-docx@1.1.2",
+      "type": "library",
+      "version": "1.1.2"
     }
   ],
   "dependencies": [
     {
       "ref": "requirements-L1"
+    },
+    {
+      "ref": "requirements-L10"
+    },
+    {
+      "ref": "requirements-L11"
+    },
+    {
+      "ref": "requirements-L12"
     },
     {
       "ref": "requirements-L2"
@@ -91,10 +205,22 @@
     },
     {
       "ref": "requirements-L5"
+    },
+    {
+      "ref": "requirements-L6"
+    },
+    {
+      "ref": "requirements-L7"
+    },
+    {
+      "ref": "requirements-L8"
+    },
+    {
+      "ref": "requirements-L9"
     }
   ],
   "metadata": {
-    "timestamp": "2026-12-18T23:09:07.447070+00:00",
+    "timestamp": "2026-12-21T10:13:56.438796+00:00",
     "tools": [
       {
         "externalReferences": [
@@ -176,7 +302,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:09f1b16d-01f1-4142-9c9f-9b9c5c2eca90",
+  "serialNumber": "urn:uuid:baf50a5b-7479-4c2a-a54e-86760b8ca4cb",
   "version": 1,
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",

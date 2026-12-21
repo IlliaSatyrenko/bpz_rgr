@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vulnerable Flask App (Hardened)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; color: #0f172a; }
+        .card { max-width: 680px; padding: 1.5rem; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        {% block body %}{% endblock %}
+    </div>
+</body>
+</html>

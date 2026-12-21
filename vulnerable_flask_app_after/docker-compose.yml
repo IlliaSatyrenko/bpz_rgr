@@ -1,0 +1,39 @@
+services:
+  vulnapp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bpz-we45-after
+    environment:
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-}
+      - FLASK_SECRET_KEY=${FLASK_SECRET_KEY:-}
+      - APP_ADMIN_USER=${APP_ADMIN_USER:-admin}
+      - APP_ADMIN_PASSWORD=${APP_ADMIN_PASSWORD:-}
+      - APP_DEMO_USER=${APP_DEMO_USER:-alice}
+      - APP_DEMO_PASSWORD=${APP_DEMO_PASSWORD:-}
+      - APP_OTHER_USER=${APP_OTHER_USER:-bob}
+      - APP_OTHER_PASSWORD=${APP_OTHER_PASSWORD:-}
+    networks:
+      - bpz-isolated
+    # No published ports and no external network: outbound Internet is strictly blocked.
+    restart: "no"
+
+  proxy:
+    image: alpine/socat:1.8.0.1
+    container_name: bpz-we45-after-proxy
+    command: "TCP-LISTEN:5050,fork,reuseaddr TCP:vulnapp:5050"
+    depends_on:
+      - vulnapp
+    networks:
+      - bpz-isolated
+      - bpz-ingress
+    ports:
+      - "127.0.0.1:5050:5050"
+    restart: "no"
+
+networks:
+  bpz-isolated:
+    driver: bridge
+    internal: true
+  bpz-ingress:
+    driver: bridge

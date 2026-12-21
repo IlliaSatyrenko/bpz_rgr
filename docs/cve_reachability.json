@@ -1,0 +1,900 @@
+{
+  "counts": {
+    "direct": 24,
+    "conditional": 45,
+    "dead": 20,
+    "total": 89
+  },
+  "rows": [
+    {
+      "pkg": "certifi",
+      "version": "2017.4.17",
+      "id": "PYSEC-2023-135",
+      "aliases": "GHSA-xqr8-7jwr-rhp7, CVE-2023-37920",
+      "fix": "2023.7.22",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет certifi не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "flask",
+      "version": "0.12.2",
+      "id": "PYSEC-2019-179",
+      "aliases": "GHSA-5wv5-4vpf-pj6m, CVE-2019-1010083",
+      "fix": "1.0",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через обробку JSON у /login, /register/*, /fetch/customer, /search"
+    },
+    {
+      "pkg": "flask",
+      "version": "0.12.2",
+      "id": "PYSEC-2018-66",
+      "aliases": "CVE-2018-1000656, GHSA-562c-5r94-xh97",
+      "fix": "0.12.3",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через обробку JSON у /login, /register/*, /fetch/customer, /search"
+    },
+    {
+      "pkg": "flask",
+      "version": "0.12.2",
+      "id": "PYSEC-2023-62",
+      "aliases": "CVE-2023-30861, GHSA-m2qf-hxjv-5gpq",
+      "fix": "2.2.5, 2.3.2",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Flask session cookie не використовується (автентифікація через JWT)"
+    },
+    {
+      "pkg": "flask",
+      "version": "0.12.2",
+      "id": "PYSEC-2026-2151",
+      "aliases": "GHSA-68rp-wp8r-4726, CVE-2026-27205",
+      "fix": "3.1.3",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Flask session не використовується (лише імпортовано в app.py:1)"
+    },
+    {
+      "pkg": "gevent",
+      "version": "1.2.2",
+      "id": "PYSEC-2023-177",
+      "aliases": "CVE-2023-41419, GHSA-x7m3-jprg-wc5g",
+      "fix": "23.9.0",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет gevent не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "idna",
+      "version": "2.5",
+      "id": "PYSEC-2024-60",
+      "aliases": "GHSA-jjg7-2v4v-x38h, CVE-2024-3651",
+      "fix": "3.7",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет idna не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "idna",
+      "version": "2.5",
+      "id": "PYSEC-2026-215",
+      "aliases": "GHSA-65pc-fj4g-8rjx, CVE-2026-45409",
+      "fix": "3.15",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет idna не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "jinja2",
+      "version": "2.9.6",
+      "id": "PYSEC-2021-66",
+      "aliases": "CVE-2020-28493, GHSA-g3rq-g295-4j3m",
+      "fix": "2.11.3",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Фільтр urlize не використовується у шаблонах (ReDoS недосяжний)"
+    },
+    {
+      "pkg": "jinja2",
+      "version": "2.9.6",
+      "id": "PYSEC-2019-217",
+      "aliases": "CVE-2019-10906, GHSA-462w-v97r-4m45",
+      "fix": "2.10.1",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "SandboxedEnvironment не використовується (пряма SSTI врахована як VULN-06)"
+    },
+    {
+      "pkg": "jinja2",
+      "version": "2.9.6",
+      "id": "PYSEC-2026-1473",
+      "aliases": "CVE-2024-22195, GHSA-h5c8-rqwp-cp95",
+      "fix": "3.1.3",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Фільтр xmlattr не використовується у шаблонах"
+    },
+    {
+      "pkg": "jinja2",
+      "version": "2.9.6",
+      "id": "PYSEC-2026-1471",
+      "aliases": "CVE-2025-27516, GHSA-cpwx-vrp4-4pq7",
+      "fix": "3.1.6",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "SandboxedEnvironment / |attr не використовується"
+    },
+    {
+      "pkg": "jinja2",
+      "version": "2.9.6",
+      "id": "PYSEC-2026-1474",
+      "aliases": "GHSA-h75v-3vvj-5mfj, CVE-2024-34064",
+      "fix": "3.1.4",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Фільтр xmlattr не використовується у шаблонах"
+    },
+    {
+      "pkg": "jinja2",
+      "version": "2.9.6",
+      "id": "PYSEC-2026-1475",
+      "aliases": "GHSA-q2x7-8rv6-6q7h, CVE-2024-56326",
+      "fix": "3.1.5",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "SandboxedEnvironment не використовується"
+    },
+    {
+      "pkg": "lxml",
+      "version": "4.2.1",
+      "id": "PYSEC-2021-19",
+      "aliases": "GHSA-jq4v-f5q6-mjqq, CVE-2021-28957",
+      "fix": "4.6.3",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Модуль lxml.html.clean не імпортується"
+    },
+    {
+      "pkg": "lxml",
+      "version": "4.2.1",
+      "id": "PYSEC-2018-12",
+      "aliases": "GHSA-xp26-p53h-6h2p, CVE-2018-19787",
+      "fix": "4.2.5",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Модуль lxml.html.clean не імпортується"
+    },
+    {
+      "pkg": "lxml",
+      "version": "4.2.1",
+      "id": "PYSEC-2020-62",
+      "aliases": "CVE-2020-27783, GHSA-pgww-xf46-h92r",
+      "fix": "4.6.2",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Модуль lxml.html.clean не імпортується"
+    },
+    {
+      "pkg": "lxml",
+      "version": "4.2.1",
+      "id": "PYSEC-2021-852",
+      "aliases": "CVE-2021-43818, GHSA-55x5-fj6c-h6m8",
+      "fix": "4.6.5",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Модуль lxml.html.clean не імпортується"
+    },
+    {
+      "pkg": "lxml",
+      "version": "4.2.1",
+      "id": "PYSEC-2022-230",
+      "aliases": "GHSA-wrxv-2j5q-m38w, CVE-2022-2309",
+      "fix": "4.9.1",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Функція iterparse/make_element з проблемним шляхом не викликається"
+    },
+    {
+      "pkg": "lxml",
+      "version": "4.2.1",
+      "id": "PYSEC-2026-87",
+      "aliases": "CVE-2026-41066, GHSA-vfmq-68hx-4jfw",
+      "fix": "6.1.0",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Транзитивно досяжно через python-docx при розборі XML у .docx (XXE)"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2022-202",
+      "aliases": "GHSA-ffqj-6fqr-9h24, CVE-2022-29217",
+      "fix": "2.4.0",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Key confusion PEM/HMAC не стосується режиму HS256 зі строковим ключем"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2026-120",
+      "aliases": "CVE-2026-32597, GHSA-752w-5fwx-jx9f",
+      "fix": "2.12.0",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно у jwt.decode() (app.py:86,97): відсутня валідація crit header"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2025-183",
+      "aliases": "CVE-2025-45768",
+      "fix": "немає (disputed)",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Оспорюваний advisory (слабкий ключ HMAC); релевантний, бо app.py:26 задає 'secret'"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2026-179",
+      "aliases": "CVE-2026-48526, GHSA-xgmm-8j9v-c9wx",
+      "fix": "2.13.0",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Асиметричні/JWK ключі не використовуються (лише HS256)"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2026-175",
+      "aliases": "CVE-2026-48522, GHSA-993g-76c3-p5m4",
+      "fix": "2.13.0",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "PyJWKClient / JWKS не використовується"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2026-177",
+      "aliases": "GHSA-fhv5-28vv-h8m8, CVE-2026-48524",
+      "fix": "2.13.0",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "PyJWKClient / JWKS не використовується"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2026-4145",
+      "aliases": "CVE-2026-102268, GHSA-ffc3-869f-jxw9",
+      "fix": "2.14.0",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Асиметричний PEM-ключ і змішаний allow-list не використовуються"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2026-4140",
+      "aliases": "GHSA-2gx3-rcp4-g85q, CVE-2026-101917",
+      "fix": "2.14.0",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "PyJWKClient / JWKS не використовується"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2026-4144",
+      "aliases": "GHSA-9v7f-9g4p-ffgj, CVE-2026-102267",
+      "fix": "2.14.0",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "PyJWKClient / JWKS не використовується"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2026-4148",
+      "aliases": "GHSA-jwrc-g2q2-pq5p, CVE-2026-102270",
+      "fix": "2.14.0",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "is_pem_format не викликається (немає PEM-ключів від клієнта)"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "PYSEC-2026-4147",
+      "aliases": "CVE-2026-102269, GHSA-hxm8-2xgr-2p9m",
+      "fix": "2.14.0",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно у jwt.decode() (app.py:86): приймає неканонічні символи у підписі JWS"
+    },
+    {
+      "pkg": "pyjwt",
+      "version": "1.5.2",
+      "id": "GHSA-pxh4-856f-4h89",
+      "aliases": "-",
+      "fix": "2.14.0",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "HMACAlgorithm.from_jwk не викликається (JWKS відсутній)"
+    },
+    {
+      "pkg": "python-docx",
+      "version": "0.8.5",
+      "id": "PYSEC-2016-21",
+      "aliases": "CVE-2016-5851, GHSA-34wj-p5jm-2p96",
+      "fix": "0.8.6",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Прямо досяжно у Document(file_path) на /xxe_uploader (app.py:301, XXE)"
+    },
+    {
+      "pkg": "pyyaml",
+      "version": "3.12",
+      "id": "PYSEC-2018-49",
+      "aliases": "CVE-2017-18342, GHSA-rprw-h62v-c2w7",
+      "fix": "5.1",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Прямо досяжно у yaml.load() (app.py:329); підтверджено PoC VULN-04 (RCE)"
+    },
+    {
+      "pkg": "pyyaml",
+      "version": "3.12",
+      "id": "PYSEC-2021-142",
+      "aliases": "CVE-2020-14343, GHSA-8q59-q68h-6hv4",
+      "fix": "5.4",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Прямо досяжно у yaml.load() (app.py:329); дозволяє RCE через YAML-теги"
+    },
+    {
+      "pkg": "requests",
+      "version": "2.18.1",
+      "id": "PYSEC-2018-28",
+      "aliases": "GHSA-x84v-xcm2-53pg, CVE-2018-18074",
+      "fix": "2.20.0",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет requests не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "requests",
+      "version": "2.18.1",
+      "id": "PYSEC-2023-74",
+      "aliases": "CVE-2023-32681, GHSA-j8r2-6x86-q33q",
+      "fix": "2.31.0",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет requests не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "requests",
+      "version": "2.18.1",
+      "id": "PYSEC-2026-1873",
+      "aliases": "CVE-2024-35195, GHSA-9wx4-h78v-vm56",
+      "fix": "2.32.0",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет requests не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "requests",
+      "version": "2.18.1",
+      "id": "PYSEC-2026-1872",
+      "aliases": "CVE-2024-47081, GHSA-9hjg-9r4m-mvj7",
+      "fix": "2.32.4",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет requests не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "requests",
+      "version": "2.18.1",
+      "id": "PYSEC-2026-2275",
+      "aliases": "GHSA-gc5v-m9x4-r6x2, CVE-2026-25645",
+      "fix": "2.33.0",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет requests не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "sqlalchemy",
+      "version": "1.1.11",
+      "id": "PYSEC-2019-124",
+      "aliases": "CVE-2019-7548, GHSA-38fc-9xqv-7f7q",
+      "fix": "1.2.18",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "group_by не передається від користувача (прямий SQLi враховано як VULN-05)"
+    },
+    {
+      "pkg": "sqlalchemy",
+      "version": "1.1.11",
+      "id": "PYSEC-2019-123",
+      "aliases": "CVE-2019-7164, GHSA-887w-45rq-vxgf",
+      "fix": "1.3.0b3",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "order_by не передається від користувача (прямий SQLi враховано як VULN-05)"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2023-75",
+      "aliases": "GHSA-hj3f-6gcp-jg8j, CVE-2023-28370",
+      "fix": "6.3.2",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "tornado.web.RedirectHandler не використовується (роутинг Flask)"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2026-140",
+      "aliases": "CVE-2026-31958, GHSA-qjxf-f2mg-c6mc",
+      "fix": "6.5.5",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно на вхідному HTTPServer(WSGIContainer(app)) (app.py:337)"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2026-1974",
+      "aliases": "GHSA-7cx3-6m66-7c5m, CVE-2025-47287",
+      "fix": "6.5",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через multipart-парсер Tornado на /yaml_hammer та /xxe_uploader"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2026-1975",
+      "aliases": "GHSA-8w49-h785-mj3c, CVE-2024-52804",
+      "fix": "6.4.2",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через парсер HTTP Cookie у кожному запиті до Tornado"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2025-266",
+      "aliases": "GHSA-c98p-7wgm-6p64, CVE-2025-67725",
+      "fix": "6.5.3",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через формування HTTP-запитів до Tornado HTTPServer"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2025-265",
+      "aliases": "GHSA-pr2v-jx2c-wg9f, CVE-2025-67724",
+      "fix": "6.5.3",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через обробку reason phrase у Tornado HTTPServer"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2025-267",
+      "aliases": "GHSA-jhmp-mqwm-3gq8, CVE-2025-67726",
+      "fix": "6.5.3",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через парсинг параметрів HTTP у Tornado"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2026-2287",
+      "aliases": "CVE-2026-35536, GHSA-fqwm-6jpj-5wxc, GHSA-78cv-mqj4-43f7",
+      "fix": "6.5.5",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "RequestHandler.set_cookie не викликається"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2026-3387",
+      "aliases": "GHSA-3x9g-8vmp-wqvf, CVE-2026-49853",
+      "fix": "6.5.6",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "SimpleAsyncHTTPClient не використовується"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2026-3388",
+      "aliases": "GHSA-cx3h-4qpv-8hc9, CVE-2026-49854",
+      "fix": "6.5.6",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "WebSocket-маскування не використовується"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2026-3389",
+      "aliases": "GHSA-mgf9-4vpg-hj56, CVE-2026-49855",
+      "fix": "6.5.6",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Клієнтська gzip-декомпресія Tornado не використовується"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "PYSEC-2026-3928",
+      "aliases": "CVE-2026-82397, GHSA-mpf4-983q-p7j4",
+      "fix": "6.5.8",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через parse_qs у Tornado для form-urlencoded тіл"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-qppv-j76h-2rpx",
+      "aliases": "-",
+      "fix": "6.3.3",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через парсинг chunked/Content-Length у Tornado"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-753j-mpmx-qq6g",
+      "aliases": "-",
+      "fix": "6.4.1",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через подвійний заголовок Transfer-Encoding у Tornado"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-w235-7p84-xx57",
+      "aliases": "-",
+      "fix": "6.4.1",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "CurlAsyncHTTPClient не використовується"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-pw6j-qg29-8w7f",
+      "aliases": "-",
+      "fix": "6.5.7",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "CurlAsyncHTTPClient не використовується"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-chx6-46f5-w4vp",
+      "aliases": "-",
+      "fix": "6.5.9",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "CurlAsyncHTTPClient не використовується"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-c2m8-h5v5-343r",
+      "aliases": "-",
+      "fix": "6.5.9",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "StaticFileHandler не використовується (статику вимкнено)"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-3hv7-mjh2-fv65",
+      "aliases": "-",
+      "fix": "6.5.9",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через парсинг query string у HTTPServerRequest.__init__"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-8423-8fgw-73vq",
+      "aliases": "-",
+      "fix": "6.5.8",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через parse_multipart_form_data до перевірки max_parts"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-pcg2-g6cj-q92c",
+      "aliases": "CVE-2026-116577",
+      "fix": "6.6",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через O(n^2) парсер HTTP-заголовків Tornado"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-r4j5-9xpp-3985",
+      "aliases": "CVE-2026-115927",
+      "fix": "6.6",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через обробку chunked transfer encoding у Tornado"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-pw9p-v7r6-gx4p",
+      "aliases": "CVE-2026-116578",
+      "fix": "6.6",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "tornado.web.RedirectHandler не використовується"
+    },
+    {
+      "pkg": "tornado",
+      "version": "4.5.1",
+      "id": "GHSA-5cjw-f85j-cv6r",
+      "aliases": "CVE-2026-126347",
+      "fix": "6.6.1",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "tornado.web.RedirectHandler не використовується"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2018-32",
+      "aliases": "CVE-2018-20060, GHSA-www2-v7xj-xrc6",
+      "fix": "1.23",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2019-133",
+      "aliases": "CVE-2019-11324, GHSA-mh33-7rrq-662w",
+      "fix": "1.24.2",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2019-132",
+      "aliases": "CVE-2019-11236, GHSA-r64q-w8jr-g9qp",
+      "fix": "1.24.3",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2020-148",
+      "aliases": "GHSA-wqvq-5m8c-6g24, CVE-2020-26137",
+      "fix": "1.25.9",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2023-192",
+      "aliases": "CVE-2023-43804, GHSA-v845-jxx5-vc9f",
+      "fix": "1.26.17, 2.0.6",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2023-207",
+      "aliases": "GHSA-gwvm-45gx-3cf8, CVE-2018-25091",
+      "fix": "1.24.2",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2023-212",
+      "aliases": "CVE-2023-45803, GHSA-g4mx-q9vg-27p4",
+      "fix": "1.26.18, 2.0.7",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2026-1999",
+      "aliases": "GHSA-pq67-6m6q-mj2v, CVE-2025-50181",
+      "fix": "2.5.0",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2026-1995",
+      "aliases": "GHSA-34jh-p97f-mpxf, CVE-2024-37891",
+      "fix": "1.26.19, 2.2.2",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2026-1994",
+      "aliases": "GHSA-2xpw-w6gg-jr37, CVE-2025-66471",
+      "fix": "2.6.0",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "urllib3",
+      "version": "1.21.1",
+      "id": "PYSEC-2026-4177",
+      "aliases": "GHSA-vxq7-64xx-v4gw, CVE-2026-97689",
+      "fix": "2.8.0",
+      "tier": "Недосяжна (мертва залежність)",
+      "verdict": "FP-context / Unreachable",
+      "note": "Пакет urllib3 не імпортується у vulnerable_flask_app_before/app/"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2019-140",
+      "aliases": "CVE-2019-14806, GHSA-gq9m-qvpx-68hc",
+      "fix": "0.15.3",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Інтерактивний debugger Werkzeug вимкнено (запуск через Tornado)"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2022-203",
+      "aliases": "CVE-2022-29361",
+      "fix": "2.1.1",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Оспорюваний HTTP smuggling у dev-сервері Werkzeug (використовується Tornado)"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2023-58",
+      "aliases": "GHSA-xg9f-g7g7-2323, CVE-2023-25577",
+      "fix": "2.2.3",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через multipart-парсер request.files['file'] (/yaml_hammer, /xxe_uploader)"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2023-57",
+      "aliases": "GHSA-px8h-6qxv-m22q, CVE-2023-23934",
+      "fix": "2.2.3",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Застосунок не читає браузерні cookie (передає JWT у заголовку Authorization)"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2023-221",
+      "aliases": "GHSA-hrfv-mqp8-q5rw, CVE-2023-46136",
+      "fix": "2.3.8, 3.0.1",
+      "tier": "Прямо досяжна",
+      "verdict": "TP (Reachable)",
+      "note": "Досяжно через завантаження великих файлів у /yaml_hammer та /xxe_uploader"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2026-1065",
+      "aliases": "GHSA-j544-7q9p-6xp8, CVE-2019-14322",
+      "fix": "0.15.5",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "SharedDataMiddleware та Windows-шляхи не використовуються (Linux)"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2026-2045",
+      "aliases": "GHSA-f9vj-2wh5-fj8j, CVE-2024-49766",
+      "fix": "3.0.6",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Windows UNC-шляхи у safe_join не актуальні (Linux)"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2026-2043",
+      "aliases": "GHSA-2g68-c3qc-8985, CVE-2024-34069",
+      "fix": "3.0.3",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Інтерактивний debugger Werkzeug вимкнено"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2026-2046",
+      "aliases": "CVE-2025-66221, GHSA-hgf8-39gv-g3f2",
+      "fix": "3.1.4",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Windows device names у safe_join не актуальні (Linux)"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2026-2044",
+      "aliases": "GHSA-87hc-h4r5-73f7, CVE-2026-21860",
+      "fix": "3.1.5",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Windows device names у safe_join не актуальні (Linux)"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2026-2320",
+      "aliases": "CVE-2026-27199, GHSA-29vq-49wr-vm6x",
+      "fix": "3.1.6",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Windows device names у safe_join не актуальні (Linux)"
+    },
+    {
+      "pkg": "werkzeug",
+      "version": "0.14.1",
+      "id": "PYSEC-2026-4312",
+      "aliases": "GHSA-g6x2-hccm-hh4m, CVE-2026-102598",
+      "fix": "3.1.9",
+      "tier": "Умовно-недосяжна",
+      "verdict": "Low / Unreachable path",
+      "note": "Windows ADS у safe_join не актуальні (Linux)"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+name=vulnerable_flask_app_before_bpz-isolated internal=true containers=bpz-we45-before-proxy bpz-we45-before 
+('OUTBOUND_BLOCKED:', 'error', error(101, 'Network is unreachable'))

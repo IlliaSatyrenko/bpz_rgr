@@ -1,0 +1,30 @@
+services:
+  vulnapp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bpz-we45-before
+    networks:
+      - bpz-isolated
+    # No published ports and no external network: outbound Internet is strictly blocked.
+    restart: "no"
+
+  proxy:
+    image: alpine/socat:1.8.0.1
+    container_name: bpz-we45-before-proxy
+    command: "TCP-LISTEN:5050,fork,reuseaddr TCP:vulnapp:5050"
+    depends_on:
+      - vulnapp
+    networks:
+      - bpz-isolated
+      - bpz-ingress
+    ports:
+      - "127.0.0.1:5050:5050"
+    restart: "no"
+
+networks:
+  bpz-isolated:
+    driver: bridge
+    internal: true
+  bpz-ingress:
+    driver: bridge

@@ -1,67 +1,46 @@
 {
   "VULN-01": {
-    "marker": "ВРАЗЛИВІСТЬ 5 (CWE-639)",
-    "name": "Горизонтальний IDOR у /document/8",
-    "request": "GET /document/8 та /api/document/8 (як kovalenko, id=2)",
-    "status_code": 403,
-    "api_status_code": 403,
-    "response_snippet": "{\"error\":\"Forbidden\"}\n",
-    "exploited": false
-  },
-  "VULN-03": {
-    "marker": "ВРАЗЛИВІСТЬ 9 (CWE-22)",
-    "name": "Обхід каталогів (Path Traversal) у /download",
-    "request": "GET /download?name=../../etc/passwd",
+    "marker": "CWE-347 / CWE-639",
+    "name": "Unsigned alg=none JWT bypass on GET /get/1",
     "status_code": 401,
-    "auth_traversal_status": 400,
-    "own_file_status": 200,
-    "response_snippet": "{\"error\":\"Unauthorized\"}\n",
-    "exploited": false
-  },
-  "VULN-05": {
-    "marker": "ВРАЗЛИВІСТЬ 1 (CWE-798 / CWE-565)",
-    "name": "Підробка сесійної cookie через жорстко закодований SECRET_KEY",
-    "request": "GET /api/me з підробленою cookie (uid=1, role=admin)",
-    "status_code": 401,
-    "response_snippet": "{\"error\":\"Unauthorized\"}\n",
-    "exploited": false
-  },
-  "VULN-06": {
-    "marker": "ВРАЗЛИВІСТЬ 13 (CWE-862 / CWE-78)",
-    "name": "Неавторизований /admin/ping та ін'єкція команд ОС (shell=True)",
-    "request": "GET /admin/ping?host=127.0.0.1; id (без входу)",
-    "status_code": 401,
-    "admin_cmdi_status": 400,
-    "admin_ping_ok_status": 200,
-    "response_snippet": "{\"error\":\"Unauthorized\"}\n",
-    "exploited": false
-  },
-  "BONUS_SSRF": {
-    "marker": "ВРАЗЛИВІСТЬ 10 (CWE-918)",
-    "name": "SSRF до внутрішньої служби internal:5001/secret",
-    "request": "GET /fetch?url=http://internal:5001/secret (як kovalenko)",
-    "status_code": 403,
-    "response_snippet": "{\"error\":\"URL host or scheme is not allowed\"}\n",
+    "response_snippet": "{\"Error\":\"Invalid Token\"}\n",
     "exploited": false
   },
   "VULN-02": {
-    "marker": "ВРАЗЛИВІСТЬ 12 (CWE-862)",
-    "name": "Відсутність контролю доступу на /admin/users та зміні ролі",
-    "request": "GET /admin/users?format=json + POST /admin/users/2/role (без входу)",
+    "marker": "CWE-639",
+    "name": "IDOR access to customer id=2 on /get/2 and /fetch/customer",
+    "get_status": 403,
+    "post_status": 403,
+    "response_snippet": "{\"Error\":\"Forbidden\"}\n",
+    "exploited": false
+  },
+  "VULN-03": {
+    "marker": "CWE-798",
+    "name": "JWT forged using hardcoded SECRET_KEY_HMAC='secret'",
     "status_code": 401,
-    "role_status_code": 401,
-    "response_snippet": "{\"error\":\"Unauthorized\"}\n",
-    "role_response_snippet": "{\"error\":\"Unauthorized\"}\n",
+    "response_snippet": "{\"Error\":\"Invalid Token\"}\n",
     "exploited": false
   },
   "VULN-04": {
-    "marker": "ВРАЗЛИВІСТЬ 8 (CWE-352)",
-    "name": "CSRF та неконтрольована зміна ролі у POST /profile",
-    "request": "POST /profile {\"role\":\"admin\"} без CSRF-токена (як melnyk)",
-    "status_code": 403,
-    "csrf_role_status": 400,
-    "me_before": "{\"login\":\"melnyk\",\"role\":\"user\",\"uid\":3}\n",
-    "me_after": "{\"login\":\"melnyk\",\"role\":\"user\",\"uid\":3}\n",
+    "marker": "CWE-306 / CWE-502",
+    "name": "Unauthenticated unsafe yaml.load() RCE on /yaml_hammer",
+    "status_code": 401,
+    "response_snippet": "{\"Error\":\"Not Authenticated!\"}\n",
+    "exploited": false
+  },
+  "VULN-05": {
+    "marker": "CWE-89",
+    "name": "SQL injection in POST /search dumping user table",
+    "status_code": 200,
+    "response_snippet": "[]\n",
+    "exploited": false
+  },
+  "VULN-06": {
+    "marker": "CWE-1336",
+    "name": "SSTI via render_template_string in 404 error handler",
+    "math_status": 404,
+    "cfg_status": 404,
+    "response_snippet": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Vulnerable Flask App (Hardened)</title>\n    <style>\n        body { font-family: Arial, sans-serif; margin: 2rem; color: #0f172a; }\n        .card { max-width: 680px; padding: 1.5rem; border: 1px solid #cbd5e1; border-radius",
     "exploited": false
   }
 }

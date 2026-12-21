@@ -1,159 +1,157 @@
 {
   "stride_threats": {
     "T-01": {
-      "title": "Підробка сесійної cookie Flask через жорстко закодований SECRET_KEY (/login, В1)",
-      "category": "Spoofing",
       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
       "score": 9.8,
       "severity": "критичний"
     },
     "T-02": {
-      "title": "Обхід автентифікації через SQL-ін'єкцію у /login (В2, CWE-89)",
-      "category": "Spoofing",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
-      "score": 9.1,
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "score": 9.8,
       "severity": "критичний"
     },
     "T-03": {
-      "title": "Фіксація сесії та слабкий MD5-хеш паролів без солі (CWE-384, В4/CWE-916)",
-      "category": "Spoofing",
-      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:L/A:N",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
       "score": 5.9,
       "severity": "середній"
     },
     "T-04": {
-      "title": "CSRF-атака на зміну профілю або підвищення ролі у POST /profile (В8, CWE-352)",
-      "category": "Tampering",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N",
-      "score": 6.5,
-      "severity": "середній"
-    },
-    "T-05": {
-      "title": "Відображений та збережений XSS у /search та /comment/<id> (В6, В7, CWE-79)",
-      "category": "Tampering",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N",
-      "score": 5.4,
-      "severity": "середній"
-    },
-    "T-06": {
-      "title": "Небезпечна десеріалізація cookie prefs через pickle.loads (В11, CWE-502)",
-      "category": "Tampering",
       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
       "score": 9.8,
       "severity": "критичний"
     },
-    "T-07": {
-      "title": "Відмова від авторства несанкціонованого доступу через відсутність аудиту читання документів",
-      "category": "Repudiation",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
-      "score": 4.3,
-      "severity": "середній"
+    "T-05": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "score": 9.8,
+      "severity": "критичний"
     },
-    "T-08": {
-      "title": "Горизонтальний IDOR: читання чужого конфіденційного документа /document/8 (В5, CWE-639)",
-      "category": "Information disclosure",
+    "T-06": {
       "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
       "score": 6.5,
       "severity": "середній"
     },
-    "T-09": {
-      "title": "Обхід каталогів (Path Traversal) у /download?name=../../etc/passwd (В9, CWE-22)",
-      "category": "Information disclosure",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-      "score": 7.5,
+    "T-07": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "score": 8.1,
       "severity": "високий"
+    },
+    "T-08": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "score": 9.8,
+      "severity": "критичний"
+    },
+    "T-09": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 5.3,
+      "severity": "середній"
     },
     "T-10": {
-      "title": "Розкриття бази користувачів і MD5-хешів на відкритому /admin/users (В12, CWE-862)",
-      "category": "Information disclosure",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-      "score": 7.5,
-      "severity": "високий"
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+      "score": 9.1,
+      "severity": "критичний"
     },
     "T-11": {
-      "title": "SSRF у /fetch?url=http://internal:5001/secret та витік SQL-помилки в /login (В10, В3)",
-      "category": "Information disclosure",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N",
-      "score": 8.6,
-      "severity": "високий"
-    },
-    "T-12": {
-      "title": "Блокування чи вичерпання ресурсів БД через відсутність rate limiting на /login і /fetch",
-      "category": "Denial of service",
       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
       "score": 5.3,
       "severity": "середній"
     },
+    "T-12": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+      "score": 5.3,
+      "severity": "середній"
+    },
     "T-13": {
-      "title": "Підвищення привілеїв через відсутність перевірки ролі на /admin/users/<uid>/role (В12, CWE-862)",
-      "category": "Elevation of privilege",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-      "score": 9.8,
-      "severity": "критичний"
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+      "score": 5.3,
+      "severity": "середній"
     },
     "T-14": {
-      "title": "Неавторизована ін'єкція команд ОС у /admin/ping (shell=True) (В13, CWE-862/CWE-78)",
-      "category": "Elevation of privilege",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+      "score": 3.7,
+      "severity": "низький"
+    },
+    "T-15": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "score": 6.5,
+      "severity": "середній"
+    },
+    "T-16": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+      "score": 5.3,
+      "severity": "середній"
+    },
+    "T-17": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "score": 7.5,
+      "severity": "високий"
+    },
+    "T-18": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "високий"
+    },
+    "T-19": {
       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
       "score": 9.8,
       "severity": "критичний"
     },
-    "T-15": {
-      "title": "Запуск процесу Flask від імені root у контейнері bpz-vulnapp",
-      "category": "Elevation of privilege",
+    "T-20": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5,
+      "severity": "високий"
+    },
+    "T-21": {
       "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",
       "score": 7.8,
+      "severity": "високий"
+    },
+    "T-22": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
       "severity": "високий"
     }
   },
   "confirmed_vulnerabilities": {
     "VULN-01": {
-      "marker": "ВРАЗЛИВІСТЬ 5",
-      "cwe": "CWE-639",
-      "title": "Горизонтальний IDOR у /document/<id> та /api/document/<id>",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
-      "score": 6.5,
-      "severity": "середній"
-    },
-    "VULN-02": {
-      "marker": "ВРАЗЛИВІСТЬ 12",
-      "cwe": "CWE-862",
-      "title": "Відсутність контролю доступу на /admin/users та /admin/users/<uid>/role",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-      "score": 9.8,
-      "severity": "критичний"
-    },
-    "VULN-03": {
-      "marker": "ВРАЗЛИВІСТЬ 9",
-      "cwe": "CWE-22",
-      "title": "Обхід каталогів (Path Traversal) та відсутність перевірки доступу в /download",
+      "cwe": "CWE-347, CWE-639",
       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
       "score": 7.5,
       "severity": "високий"
     },
-    "VULN-04": {
-      "marker": "ВРАЗЛИВІСТЬ 8",
-      "cwe": "CWE-352",
-      "title": "CSRF та неконтрольоване оновлення ролі у POST /profile",
-      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N",
+    "VULN-02": {
+      "cwe": "CWE-639",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
       "score": 6.5,
       "severity": "середній"
     },
-    "VULN-05": {
-      "marker": "ВРАЗЛИВІСТЬ 1",
-      "cwe": "CWE-798 / CWE-565 / CWE-384",
-      "title": "Жорстко закодований SECRET_KEY та підробка сесійної cookie адміністратора",
+    "VULN-03": {
+      "cwe": "CWE-798",
       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
       "score": 9.8,
       "severity": "критичний"
     },
+    "VULN-04": {
+      "cwe": "CWE-306, CWE-502",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "score": 9.8,
+      "severity": "критичний"
+    },
+    "VULN-05": {
+      "cwe": "CWE-89",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "score": 8.1,
+      "severity": "високий"
+    },
     "VULN-06": {
-      "marker": "ВРАЗЛИВІСТЬ 13",
-      "cwe": "CWE-862 / CWE-78",
-      "title": "Неавторизований доступ до /admin/ping та ін'єкція команд ОС (shell=True)",
+      "cwe": "CWE-1336",
       "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
       "score": 9.8,
       "severity": "критичний"
     }
+  },
+  "summary": {
+    "total_stride_threats": 22,
+    "high_or_critical_count": 13,
+    "high_or_critical_pct": 59.1
   }
 }

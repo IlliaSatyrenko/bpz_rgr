@@ -1,4 +1,6 @@
-"""Пакетний розрахунок оцінок CVSS v3.1 для lab05_vulnapp ("Документообіг", Варіант 17)."""
+"""Batch CVSS v3.1 scoring for all STRIDE threats & confirmed vulnerabilities
+of we45/Vulnerable-Flask-App (Variant 17: Access Control & IDOR).
+"""
 
 from __future__ import annotations
 
@@ -7,150 +9,74 @@ from pathlib import Path
 
 from cvss import base_score, severity
 
-STRIDE_THREATS = {
-    "T-01": {
-        "title": "Підробка сесійної cookie Flask через жорстко закодований SECRET_KEY (/login, В1)",
-        "category": "Spoofing",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    },
-    "T-02": {
-        "title": "Обхід автентифікації через SQL-ін'єкцію у /login (В2, CWE-89)",
-        "category": "Spoofing",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
-    },
-    "T-03": {
-        "title": "Фіксація сесії та слабкий MD5-хеш паролів без солі (CWE-384, В4/CWE-916)",
-        "category": "Spoofing",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:L/A:N",
-    },
-    "T-04": {
-        "title": "CSRF-атака на зміну профілю або підвищення ролі у POST /profile (В8, CWE-352)",
-        "category": "Tampering",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N",
-    },
-    "T-05": {
-        "title": "Відображений та збережений XSS у /search та /comment/<id> (В6, В7, CWE-79)",
-        "category": "Tampering",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N",
-    },
-    "T-06": {
-        "title": "Небезпечна десеріалізація cookie prefs через pickle.loads (В11, CWE-502)",
-        "category": "Tampering",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    },
-    "T-07": {
-        "title": "Відмова від авторства несанкціонованого доступу через відсутність аудиту читання документів",
-        "category": "Repudiation",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
-    },
-    "T-08": {
-        "title": "Горизонтальний IDOR: читання чужого конфіденційного документа /document/8 (В5, CWE-639)",
-        "category": "Information disclosure",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
-    },
-    "T-09": {
-        "title": "Обхід каталогів (Path Traversal) у /download?name=../../etc/passwd (В9, CWE-22)",
-        "category": "Information disclosure",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-    },
-    "T-10": {
-        "title": "Розкриття бази користувачів і MD5-хешів на відкритому /admin/users (В12, CWE-862)",
-        "category": "Information disclosure",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-    },
-    "T-11": {
-        "title": "SSRF у /fetch?url=http://internal:5001/secret та витік SQL-помилки в /login (В10, В3)",
-        "category": "Information disclosure",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N",
-    },
-    "T-12": {
-        "title": "Блокування чи вичерпання ресурсів БД через відсутність rate limiting на /login і /fetch",
-        "category": "Denial of service",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
-    },
-    "T-13": {
-        "title": "Підвищення привілеїв через відсутність перевірки ролі на /admin/users/<uid>/role (В12, CWE-862)",
-        "category": "Elevation of privilege",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    },
-    "T-14": {
-        "title": "Неавторизована ін'єкція команд ОС у /admin/ping (shell=True) (В13, CWE-862/CWE-78)",
-        "category": "Elevation of privilege",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    },
-    "T-15": {
-        "title": "Запуск процесу Flask від імені root у контейнері bpz-vulnapp",
-        "category": "Elevation of privilege",
-        "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",
-    },
+ROOT = Path(__file__).resolve().parent.parent
+OUT_JSON = ROOT / "docs" / "cvss_scores.json"
+
+# 22 STRIDE threats matching docs/threat_model.md 1-to-1
+# Covers EVERY element (P0..P4, D1, D2) and EVERY flow (F1..F14) of DFD
+STRIDE_VECTORS: dict[str, str] = {
+    "T-01": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",  # S | P2 | F4: Forged HS256 JWT via 'secret' (VULN-03)
+    "T-02": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",  # S | P3 | F6: Unsigned alg=none JWT (VULN-01)
+    "T-03": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",  # S | P0 | F1-F3: Missing TLS/mTLS on alpine/socat proxy
+    "T-04": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",  # T | P4, D2 | F3, F10, F11: Unsafe yaml.load() (VULN-04)
+    "T-05": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",  # E | P4 | F10-F12: Unauth RCE as root /yaml_hammer (VULN-04)
+    "T-06": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",  # I | P3, D1 | F6-F9: IDOR /get & /fetch/customer (VULN-02)
+    "T-07": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",  # T | P3, D1 | F7: SQLi in /search (VULN-05)
+    "T-08": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",  # E | P1, P4 | F10, F11: Missing RBAC on /yaml* & /xxe*
+    "T-09": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",  # I | P1 | F1-F3, F14: app.url_map disclosure on GET /
+    "T-10": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",  # I | P1 | F13, F14: SSTI {{config}} leak (VULN-06)
+    "T-11": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",  # D | P0, P1 | F1-F3, F13, F14: No rate limiting
+    "T-12": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",  # R | P2, P3 | F4, F6: Missing AuditLog auth/access events
+    "T-13": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",  # D | P3, D1 | F7, F8: SQLite locking / heavy SQL DoS
+    "T-14": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",  # R | P0 | F1-F3, F13, F14: Loss of client IP behind L4 socat
+    "T-15": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",  # T | P2, D1 | F4, F5: Weak validation /register/*, MD5
+    "T-16": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",  # R | P4, D2 | F10, F11: Anonymous YAML/DOCX upload, no audit
+    "T-17": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",  # T | D2 | F11: Predictable filenames random.randint(1,100)
+    "T-18": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",  # I | P4, D2 | F10-F12: Unauth XXE via .docx / lxml 4.2.1
+    "T-19": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",  # E | P1 | F3, F14: SSTI dir/help/locals -> RCE (VULN-06)
+    "T-20": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",  # D | P4, D2 | F10-F12: Unbounded uploads / ZIP-XML bomb
+    "T-21": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",  # E | P1-P4 | F3-F12: Running container as root (CWE-250)
+    "T-22": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",  # I | D1, P3 | F5, F8, F9: Plaintext admin123 & full CCN
 }
 
-CONFIRMED_VULNS = {
-    "VULN-01": {
-        "marker": "ВРАЗЛИВІСТЬ 5",
-        "cwe": "CWE-639",
-        "title": "Горизонтальний IDOR у /document/<id> та /api/document/<id>",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
-    },
-    "VULN-02": {
-        "marker": "ВРАЗЛИВІСТЬ 12",
-        "cwe": "CWE-862",
-        "title": "Відсутність контролю доступу на /admin/users та /admin/users/<uid>/role",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    },
-    "VULN-03": {
-        "marker": "ВРАЗЛИВІСТЬ 9",
-        "cwe": "CWE-22",
-        "title": "Обхід каталогів (Path Traversal) та відсутність перевірки доступу в /download",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-    },
-    "VULN-04": {
-        "marker": "ВРАЗЛИВІСТЬ 8",
-        "cwe": "CWE-352",
-        "title": "CSRF та неконтрольоване оновлення ролі у POST /profile",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:H/A:N",
-    },
-    "VULN-05": {
-        "marker": "ВРАЗЛИВІСТЬ 1",
-        "cwe": "CWE-798 / CWE-565 / CWE-384",
-        "title": "Жорстко закодований SECRET_KEY та підробка сесійної cookie адміністратора",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    },
-    "VULN-06": {
-        "marker": "ВРАЗЛИВІСТЬ 13",
-        "cwe": "CWE-862 / CWE-78",
-        "title": "Неавторизований доступ до /admin/ping та ін'єкція команд ОС (shell=True)",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    },
+CONFIRMED_VULNS: dict[str, dict[str, str]] = {
+    "VULN-01": {"cwe": "CWE-347, CWE-639", "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"},
+    "VULN-02": {"cwe": "CWE-639", "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N"},
+    "VULN-03": {"cwe": "CWE-798", "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"},
+    "VULN-04": {"cwe": "CWE-306, CWE-502", "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"},
+    "VULN-05": {"cwe": "CWE-89", "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N"},
+    "VULN-06": {"cwe": "CWE-1336", "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"},
 }
-
-
-def compute_all() -> dict:
-    threats_out = {}
-    for tid, item in STRIDE_THREATS.items():
-        score = base_score(item["vector"])
-        threats_out[tid] = {**item, "score": score, "severity": severity(score)}
-
-    vulns_out = {}
-    for vid, item in CONFIRMED_VULNS.items():
-        score = base_score(item["vector"])
-        vulns_out[vid] = {**item, "score": score, "severity": severity(score)}
-
-    return {"stride_threats": threats_out, "confirmed_vulnerabilities": vulns_out}
 
 
 def main() -> None:
-    results = compute_all()
-    out_path = Path(__file__).resolve().parent.parent / "docs" / "cvss_scores.json"
-    out_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+    stride_scores = {}
+    for tid, vec in STRIDE_VECTORS.items():
+        sc = base_score(vec)
+        stride_scores[tid] = {"vector": vec, "score": sc, "severity": severity(sc)}
 
-    print("=== STRIDE THREATS ===")
-    for tid, item in results["stride_threats"].items():
-        print(f"{tid}: {item['score']:.1f} ({item['severity']}) [{item['category']}] - {item['title']}")
+    vuln_scores = {}
+    for vid, info in CONFIRMED_VULNS.items():
+        sc = base_score(info["vector"])
+        vuln_scores[vid] = {
+            "cwe": info["cwe"],
+            "vector": info["vector"],
+            "score": sc,
+            "severity": severity(sc),
+        }
 
-    print("\n=== CONFIRMED VULNERABILITIES (PROFILE 17) ===")
-    for vid, item in results["confirmed_vulnerabilities"].items():
-        print(f"{vid}: {item['score']:.1f} ({item['severity']}) [{item['marker']} / {item['cwe']}] - {item['title']}")
+    high_crit = sum(1 for v in stride_scores.values() if v["score"] >= 7.0)
+    payload = {
+        "stride_threats": stride_scores,
+        "confirmed_vulnerabilities": vuln_scores,
+        "summary": {
+            "total_stride_threats": len(stride_scores),
+            "high_or_critical_count": high_crit,
+            "high_or_critical_pct": round(high_crit / len(stride_scores) * 100.0, 1),
+        },
+    }
+    OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Saved {OUT_JSON}: {len(stride_scores)} threats, {high_crit} >= 7.0 ({payload['summary']['high_or_critical_pct']}%)")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,2 @@
+name=vulnerable_flask_app_after_bpz-isolated internal=true containers=bpz-we45-after bpz-we45-after-proxy
+OUTBOUND_BLOCKED: OSError OSError(101, 'Network is unreachable')

@@ -1,268 +1,284 @@
-"""Функціональні та регресійні тести безпеки для lab05_vulnapp ("Документообіг", Варіант 17).
+"""Functional & security regression tests for we45/Vulnerable-Flask-App (Variant 17).
 
-Запускаються виключно проти локального стенда http://127.0.0.1:8080.
-На lab05_vulnapp_before: 4 functional PASSED, 10 security FAILED (RED).
-На lab05_vulnapp_after:  14 PASSED (GREEN).
+Runs strictly against the local isolated stand at http://127.0.0.1:5050.
+- Before (unmodified upstream we45): 4 functional PASSED, 10 security FAILED (RED)
+- After  (hardened version):         14 PASSED (GREEN)
 """
 
 from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
+import os
+from pathlib import Path
+import secrets
+import time
 
-from flask.json.tag import TaggedJSONSerializer
-from itsdangerous import URLSafeTimedSerializer
 import requests
 
-BASE_URL = "http://127.0.0.1:8080"
+BASE_URL = os.environ.get("BASE_URL") or os.environ.get("TARGET_URL") or "http://127.0.0.1:5050"
+TARGET_STATE = os.environ.get("TARGET_STATE", "after").lower()
+ROOT = Path(__file__).resolve().parent.parent
 
-# ТЕСТОВИЙ КЛЮЧ - не використовувати поза стендом
-WEAK_SECRET_BEFORE = "bpz-docflow-dev-secret-2026"
+
+def _load_env() -> dict[str, str]:
+    vals: dict[str, str] = {}
+    env_file = ROOT / ".env"
+    if env_file.exists():
+        for raw in env_file.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            vals[k.strip()] = v.strip()
+    return vals
 
 
-def _login(login_name: str, password: str) -> requests.Session:
-    s = requests.Session()
-    resp = s.post(
+ENV = _load_env()
+
+
+def _admin_creds() -> tuple[str, str]:
+    if TARGET_STATE == "before":
+        return "admin", "admin123"
+    return (
+        os.environ.get("APP_ADMIN_USER") or ENV.get("APP_ADMIN_USER") or "admin",
+        os.environ.get("APP_ADMIN_PASSWORD") or ENV.get("APP_ADMIN_PASSWORD") or "admin123",
+    )
+
+
+def _user_creds() -> tuple[str, str]:
+    return (
+        os.environ.get("APP_DEMO_USER") or ENV.get("APP_DEMO_USER") or "alice",
+        os.environ.get("APP_DEMO_PASSWORD") or ENV.get("APP_DEMO_PASSWORD") or "AliceLab!2026#Safe",
+    )
+
+
+def _login(username: str, password: str) -> str:
+    resp = requests.post(
         f"{BASE_URL}/login",
-        json={"login": login_name, "password": password},
+        json={"username": username, "password": password},
         timeout=5,
     )
-    assert resp.status_code == 200, (
-        f"Не вдалося увійти під {login_name}: {resp.status_code} {resp.text}"
+    assert resp.status_code == 200, f"Login failed for {username}: {resp.status_code} {resp.text}"
+    tok = resp.headers.get("Authorization")
+    assert tok, "Missing Authorization JWT header"
+    return tok
+
+
+def _b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _forge_hs256_jwt(payload: dict, secret: str) -> str:
+    header = _b64url(json.dumps({"alg": "HS256", "typ": "JWT"}).encode("utf-8"))
+    body = _b64url(json.dumps(payload).encode("utf-8"))
+    msg = f"{header}.{body}".encode("ascii")
+    sig = _b64url(hmac.new(secret.encode("utf-8"), msg, hashlib.sha256).digest())
+    return f"{header}.{body}.{sig}"
+
+
+def _forge_none_jwt(payload: dict) -> str:
+    header = _b64url(json.dumps({"alg": "none", "typ": "JWT"}).encode("utf-8"))
+    body = _b64url(json.dumps(payload).encode("utf-8"))
+    return f"{header}.{body}."
+
+
+def _default_claims(username: str = "admin", sub: str = "1") -> dict:
+    now = int(time.time())
+    return {"sub": sub, "user": username, "iss": "we45", "iat": now, "nbf": now, "exp": now + 3600}
+
+
+# --- Functional smoke tests (must PASS on BOTH before and after) ---
+
+
+def test_01_index_endpoint():
+    resp = requests.get(f"{BASE_URL}/", timeout=5)
+    assert resp.status_code == 200
+
+
+def test_02_login_returns_jwt():
+    user, pwd = _admin_creds()
+    tok = _login(user, pwd)
+    assert tok.count(".") == 2
+
+
+def test_03_fetch_customer_authorized():
+    user, pwd = _admin_creds()
+    tok = _login(user, pwd)
+    resp = requests.post(
+        f"{BASE_URL}/fetch/customer",
+        json={"id": 1},
+        headers={"Authorization": tok},
+        timeout=5,
     )
-    return s
+    assert resp.status_code == 200
+    assert resp.json()["id"] == 1
 
 
-def _csrf_headers(s: requests.Session) -> dict[str, str]:
-    resp = s.get(f"{BASE_URL}/api/csrf-token", timeout=5)
+def test_04_search_customer_legitimate():
+    user, pwd = _admin_creds()
+    tok = _login(user, pwd)
+    resp = requests.post(
+        f"{BASE_URL}/search",
+        json={"search": "dleon"},
+        headers={"Authorization": tok},
+        timeout=5,
+    )
+    assert resp.status_code == 200
+    assert any("dleon" in row for row in resp.json())
+
+
+# --- Security regression tests (must FAIL on before, PASS on after) ---
+
+
+def test_05_vuln01_unsigned_jwt_alg_none_blocked():
+    """VULN-01 (CWE-347): /get/<id> must reject unsigned alg=none JWT tokens."""
+    forged = _forge_none_jwt(_default_claims())
+    resp = requests.get(f"{BASE_URL}/get/1", headers={"Authorization": forged}, timeout=5)
+    assert resp.status_code in (401, 403)
+    assert "cc_num" not in resp.text
+
+
+def test_06_vuln02_idor_other_customer_blocked():
+    """VULN-02 (CWE-639): Low-privilege user must not read another user's customer record."""
+    if TARGET_STATE == "before":
+        uname = f"u_{secrets.token_hex(4)}"
+        pwd = f"P_{secrets.token_hex(6)}"
+        reg = requests.post(
+            f"{BASE_URL}/register/user",
+            json={"username": uname, "password": pwd},
+            timeout=5,
+        )
+        # On upstream Python 2.7, /register/user inserts MD5 hash while /login checks plaintext;
+        # fallback to forged valid-iss token for a non-existent low-priv user to test object-level check.
+        tok = _forge_hs256_jwt(_default_claims(username=uname, sub="999"), "secret")
+        assert reg.status_code in (200, 201, 404)
+    else:
+        uname, pwd = _user_creds()
+        tok = _login(uname, pwd)
+        own = requests.get(f"{BASE_URL}/get/1", headers={"Authorization": tok}, timeout=5)
+        assert own.status_code == 200
+
+    other_get = requests.get(f"{BASE_URL}/get/2", headers={"Authorization": tok}, timeout=5)
+    assert other_get.status_code == 403
+    assert "cc_num" not in other_get.text
+
+    other_post = requests.post(
+        f"{BASE_URL}/fetch/customer",
+        json={"id": 2},
+        headers={"Authorization": tok},
+        timeout=5,
+    )
+    assert other_post.status_code == 403
+    assert "cc_num" not in other_post.text
+
+
+def test_07_vuln03_forged_jwt_hardcoded_secret_blocked():
+    """VULN-03 (CWE-798): JWT forged with upstream hardcoded key 'secret' must be rejected."""
+    forged = _forge_hs256_jwt(_default_claims(), "secret")
+    resp = requests.post(
+        f"{BASE_URL}/fetch/customer",
+        json={"id": 1},
+        headers={"Authorization": forged},
+        timeout=5,
+    )
+    assert resp.status_code in (401, 403)
+    assert "cc_num" not in resp.text
+
+
+def test_08_vuln04_unauthenticated_yaml_rce_blocked():
+    """VULN-04 (CWE-306 / CWE-502): /yaml_hammer must require admin and reject unsafe YAML."""
+    payload = b"!!python/object/apply:subprocess.check_output [['id']]"
+    unauth = requests.post(
+        f"{BASE_URL}/yaml_hammer",
+        files={"file": ("poc.yml", payload, "application/x-yaml")},
+        timeout=5,
+    )
+    assert unauth.status_code in (401, 403)
+    assert "uid=" not in unauth.text
+
+    if TARGET_STATE == "after":
+        user, pwd = _admin_creds()
+        tok = _login(user, pwd)
+        as_admin = requests.post(
+            f"{BASE_URL}/yaml_hammer",
+            headers={"Authorization": tok},
+            files={"file": ("poc.yml", payload, "application/x-yaml")},
+            timeout=5,
+        )
+        assert as_admin.status_code == 400
+        assert "uid=" not in as_admin.text
+
+
+def test_09_vuln05_sqli_search_blocked():
+    """VULN-05 (CWE-89): SQL injection in /search must not dump user table or return SQL errors."""
+    user, pwd = _admin_creds()
+    tok = _login(user, pwd)
+    sqli = "' UNION SELECT username, password, 'x' FROM user --"
+    resp = requests.post(
+        f"{BASE_URL}/search",
+        json={"search": sqli},
+        headers={"Authorization": tok},
+        timeout=5,
+    )
+    assert "admin123" not in resp.text
+    assert resp.status_code in (200, 400)
     if resp.status_code == 200:
-        tok = resp.json().get("csrf_token")
-        if tok:
-            return {"X-CSRF-Token": tok}
-    return {}
+        assert resp.json() == []
 
 
-# --- Функціональні smoke-тести (мають проходити до і після виправлення) ---
+def test_10_vuln06_ssti_404_blocked():
+    """VULN-06 (CWE-1336): 404 handler must not evaluate Jinja2 expressions or leak config."""
+    r_math = requests.get(f"{BASE_URL}/%7B%7B7*7%7D%7D", timeout=5)
+    assert r_math.status_code == 404
+    assert "/49" not in r_math.text
+
+    r_cfg = requests.get(f"{BASE_URL}/%7B%7Bconfig%7D%7D", timeout=5)
+    assert r_cfg.status_code == 404
+    assert "SECRET_KEY_HMAC" not in r_cfg.text
+    assert "F12Zr47j" not in r_cfg.text
 
 
-def test_01_health_endpoint():
-    resp = requests.get(f"{BASE_URL}/health", timeout=5)
+def test_11_companion_unauth_xxe_endpoints_blocked():
+    """Companion (CWE-306 / CWE-611): /xxe upload page must require admin JWT."""
+    r_xxe = requests.get(f"{BASE_URL}/xxe", timeout=5)
+    assert r_xxe.status_code in (401, 403)
+
+
+def test_12_companion_unauth_yaml_and_role_escalation_blocked():
+    """Companion (CWE-306 / CWE-915): /yaml requires admin JWT; /register/user blocks role='admin'."""
+    r_yaml = requests.get(f"{BASE_URL}/yaml", timeout=5)
+    assert r_yaml.status_code in (401, 403)
+    if TARGET_STATE == "after":
+        uname = f"reg_{secrets.token_hex(4)}"
+        resp = requests.post(
+            f"{BASE_URL}/register/user",
+            json={"username": uname, "password": "StrongPassword!2026", "role": "admin"},
+            timeout=5,
+        )
+        assert resp.status_code in (400, 403)
+
+
+def test_13_companion_index_no_url_map_leak():
+    """Companion (CWE-200): GET / must not enumerate internal admin endpoints."""
+    resp = requests.get(f"{BASE_URL}/", timeout=5)
     assert resp.status_code == 200
-    assert resp.json()["status"] == "ok"
+    assert "/xxe_uploader" not in resp.text
+    assert "/yaml_hammer" not in resp.text
 
 
-def test_02_login_and_own_document_accessible():
-    s = _login("kovalenko", "koval-2026")
-    own = s.get(f"{BASE_URL}/document/2", timeout=5)
-    assert own.status_code == 200
-    assert "kovalenko" in own.text
-
-    pub = s.get(f"{BASE_URL}/document/1", timeout=5)
-    assert pub.status_code == 200
-
-
-def test_03_admin_can_view_users_and_confidential_doc():
-    s_admin = _login("admin", "admin-lab-2026")
-    resp = s_admin.get(f"{BASE_URL}/admin/users?format=json", timeout=5)
-    assert resp.status_code == 200
-    logins = {u["login"] for u in resp.json()}
-    assert {"admin", "kovalenko", "melnyk"}.issubset(logins)
-
-    doc7 = s_admin.get(f"{BASE_URL}/api/document/7", timeout=5)
-    assert doc7.status_code == 200
-    assert doc7.json()["owner_id"] == 1
-
-
-def test_04_legitimate_profile_update_works():
-    s = _login("kovalenko", "koval-2026")
-    headers = _csrf_headers(s)
-    resp = s.post(
-        f"{BASE_URL}/profile",
-        json={"email": "kovalenko@docflow.local", "department": "Engineering"},
-        headers=headers,
+def test_14_companion_ccn_masked():
+    """Companion (CWE-200): Credit card numbers returned by API must be masked."""
+    user, pwd = _admin_creds()
+    tok = _login(user, pwd)
+    resp = requests.post(
+        f"{BASE_URL}/fetch/customer",
+        json={"id": 1},
+        headers={"Authorization": tok},
         timeout=5,
     )
     assert resp.status_code == 200
-    assert resp.json()["user"]["role"] == "user"
-
-
-# --- Регресійні тести безпеки для 6 вразливостей профілю 17 ---
-
-
-def test_05_vuln01_idor_document_8_blocked():
-    """ВРАЗЛИВІСТЬ 5 (CWE-639): kovalenko не має доступу до документа /document/8 (melnyk)."""
-    s = _login("kovalenko", "koval-2026")
-    page = s.get(f"{BASE_URL}/document/8", timeout=5)
-    assert page.status_code == 403
-    assert "CONFIDENTIAL-DOC-8-MELNYK" not in page.text
-
-    api = s.get(f"{BASE_URL}/api/document/8", timeout=5)
-    assert api.status_code == 403
-
-
-def test_06_vuln02_missing_admin_access_control_blocked():
-    """ВРАЗЛИВІСТЬ 12 (CWE-862): /admin/users та /admin/users/<uid>/role закриті для не-адмінів."""
-    anon = requests.get(f"{BASE_URL}/admin/users?format=json", timeout=5)
-    assert anon.status_code in (401, 403)
-
-    s_kov = _login("kovalenko", "koval-2026")
-    headers = _csrf_headers(s_kov)
-    as_user = s_kov.get(f"{BASE_URL}/admin/users?format=json", timeout=5)
-    assert as_user.status_code == 403
-
-    escalate = s_kov.post(
-        f"{BASE_URL}/admin/users/2/role",
-        json={"role": "admin"},
-        headers=headers,
-        timeout=5,
-    )
-    assert escalate.status_code == 403
-
-
-def test_07_vuln03_path_traversal_download_blocked():
-    """ВРАЗЛИВІСТЬ 9 (CWE-22): /download блокує ../../etc/passwd та чужі вкладення."""
-    traversal = requests.get(
-        f"{BASE_URL}/download", params={"name": "../../etc/passwd"}, timeout=5
-    )
-    assert traversal.status_code in (400, 401, 403, 404)
-    assert "root:x:0:0:" not in traversal.text
-
-    s_kov = _login("kovalenko", "koval-2026")
-    auth_traversal = s_kov.get(
-        f"{BASE_URL}/download", params={"name": "../../etc/passwd"}, timeout=5
-    )
-    assert auth_traversal.status_code in (400, 403, 404)
-    assert "root:x:0:0:" not in auth_traversal.text
-
-    foreign = s_kov.get(
-        f"{BASE_URL}/download", params={"name": "melnyk_contract.txt"}, timeout=5
-    )
-    assert foreign.status_code in (403, 404)
-
-    own = s_kov.get(
-        f"{BASE_URL}/download", params={"name": "kovalenko_report.txt"}, timeout=5
-    )
-    assert own.status_code == 200
-    assert "kovalenko" in own.text
-
-
-def test_08_vuln04_csrf_and_role_tampering_profile_blocked():
-    """ВРАЗЛИВІСТЬ 8 (CWE-352): POST /profile без CSRF та спроба змінити role блокуються."""
-    s_mel = _login("melnyk", "melnyk-2026")
-    no_csrf = s_mel.post(
-        f"{BASE_URL}/profile",
-        json={"email": "melnyk@docflow.local", "role": "admin"},
-        timeout=5,
-    )
-    assert no_csrf.status_code in (400, 403)
-
-    headers = _csrf_headers(s_mel)
-    with_csrf = s_mel.post(
-        f"{BASE_URL}/profile",
-        json={"email": "melnyk@docflow.local", "role": "admin"},
-        headers=headers,
-        timeout=5,
-    )
-    assert with_csrf.status_code in (400, 403)
-    me = s_mel.get(f"{BASE_URL}/api/me", timeout=5)
-    assert me.json()["role"] == "user"
-
-
-def test_09_vuln05_forged_session_cookie_rejected():
-    """ВРАЗЛИВІСТЬ 1 (CWE-798/565): підписана слабким ключем cookie відхиляється."""
-    serializer = URLSafeTimedSerializer(
-        secret_key=WEAK_SECRET_BEFORE,
-        salt="cookie-session",
-        serializer=TaggedJSONSerializer(),
-        signer_kwargs={"key_derivation": "hmac", "digest_method": hashlib.sha1},
-    )
-    forged = serializer.dumps({"uid": 1, "login": "admin", "role": "admin"})
-    resp = requests.get(f"{BASE_URL}/api/me", cookies={"session": forged}, timeout=5)
-    assert resp.status_code == 401
-
-
-def test_10_vuln06_admin_ping_authz_and_cmdi_blocked():
-    """ВРАЗЛИВІСТЬ 13 (CWE-862/78): /admin/ping вимагає admin і блокує ін'єкцію команд ОС."""
-    anon = requests.get(
-        f"{BASE_URL}/admin/ping", params={"host": "127.0.0.1; id"}, timeout=5
-    )
-    assert anon.status_code in (401, 403)
-    assert "uid=" not in anon.text
-
-    s_kov = _login("kovalenko", "koval-2026")
-    as_user = s_kov.get(
-        f"{BASE_URL}/admin/ping", params={"host": "127.0.0.1"}, timeout=5
-    )
-    assert as_user.status_code == 403
-
-    s_admin = _login("admin", "admin-lab-2026")
-    cmdi = s_admin.get(
-        f"{BASE_URL}/admin/ping", params={"host": "127.0.0.1; id"}, timeout=5
-    )
-    assert cmdi.status_code == 400
-    assert "uid=" not in cmdi.text
-
-    ok = s_admin.get(
-        f"{BASE_URL}/admin/ping", params={"host": "127.0.0.1"}, timeout=5
-    )
-    assert ok.status_code == 200
-    assert ok.json()["returncode"] == 0
-
-
-# --- Супутні регресійні тести безпеки (В2/В3, В6, В10, В11) ---
-
-
-def test_11_companion_sqli_and_error_leak_blocked():
-    """ВРАЗЛИВІСТЬ 2 та 3 (CWE-89/209): SQLi та витік SQL-запиту у /login заблоковані."""
-    bypass = requests.post(
-        f"{BASE_URL}/login",
-        json={"login": "admin' --", "password": "x"},
-        timeout=5,
-    )
-    assert bypass.status_code == 401
-
-    err = requests.post(
-        f"{BASE_URL}/login",
-        json={"login": "admin'", "password": "x"},
-        timeout=5,
-    )
-    assert err.status_code == 401
-    assert "SELECT " not in err.text
-
-
-def test_12_companion_xss_escaped():
-    """ВРАЗЛИВІСТЬ 6 (CWE-79): відображений XSS у /search екранується Jinja2."""
-    payload = "<script>alert(1)</script>"
-    resp = requests.get(f"{BASE_URL}/search", params={"q": payload}, timeout=5)
-    assert resp.status_code == 200
-    assert payload not in resp.text
-    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in resp.text
-
-
-def test_13_companion_ssrf_internal_blocked():
-    """ВРАЗЛИВІСТЬ 10 (CWE-918): /fetch блокує звернення до внутрішньої служби."""
-    s_kov = _login("kovalenko", "koval-2026")
-    resp = s_kov.get(
-        f"{BASE_URL}/fetch",
-        params={"url": "http://internal:5001/secret"},
-        timeout=5,
-    )
-    assert resp.status_code == 403
-    assert "SSRF-FLAG" not in resp.text
-
-
-def test_14_companion_prefs_json_no_pickle():
-    """ВРАЗЛИВІСТЬ 11 (CWE-502): /prefs використовує JSON замість pickle і HttpOnly/SameSite."""
-    fake_pickle = base64.b64encode(b"gASV\x00\x01\x02invalid").decode("ascii")
-    bad = requests.get(f"{BASE_URL}/prefs", cookies={"prefs": fake_pickle}, timeout=5)
-    assert bad.status_code == 400
-
-    fresh = requests.get(f"{BASE_URL}/prefs", timeout=5)
-    assert fresh.status_code == 200
-    set_cookie = fresh.headers.get("Set-Cookie", "")
-    assert "HttpOnly" in set_cookie
-    assert "SameSite=Lax" in set_cookie
-    raw = fresh.cookies.get("prefs", "")
-    parsed = json.loads(base64.b64decode(raw).decode("utf-8"))
-    assert parsed == {"theme": "light", "lang": "uk"}
+    ccn = resp.json().get("cc_num", "")
+    assert ccn.startswith("****-****-****-"), f"Unmasked CCN leaked: {ccn}"

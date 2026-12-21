@@ -1,0 +1,12 @@
+Upstream repository: https://github.com/we45/Vulnerable-Flask-App
+Branch: master
+Commit SHA: b6a4f97afd466e83e1f60781494252dec1c37039
+Commit date: 2021-05-11T02:04:49Z
+
+All files inside vulnerable_flask_app_before/app/ are copied byte-for-byte
+without any modifications from the upstream repository above.
+Only Dockerfile and docker-compose.yml were added/adapted for reproducible
+local containerization on modern Docker with strict internal-only network isolation.
+Note: Debian Buster is EOL (archive.debian.org used in Dockerfile) and the unused
+MySQL-python==1.2.5 driver is skipped during pip install because it fails to compile
+against Buster's MariaDB 10.3 headers; app/requirements.txt itself is untouched.
